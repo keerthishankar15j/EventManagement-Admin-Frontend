@@ -28,7 +28,7 @@ const API_URL = (
 // =====================================================
 
 const USER_API =
-  "https://user-api-iota-six.vercel.app";
+  "https://event-userbackend.vercel.app";
 
 // =====================================================
 // DASHBOARD

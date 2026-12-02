@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import "../styles/Bookings.css";
 
-const USER_API = "https://user-api-iota-six.vercel.app";
+const USER_API = "https://event-userbackend.vercel.app";
 const ADMIN_API = "https://api-admin-rouge.vercel.app";
 
 function Bookings() {
