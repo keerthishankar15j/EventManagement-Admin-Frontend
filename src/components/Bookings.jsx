@@ -3,68 +3,24 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import "../styles/Bookings.css";
 
-const USER_API = "https://event-userbackend.vercel.app";
 const ADMIN_API = "https://api-admin-rouge.vercel.app";
 
 function Bookings() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // STORE ONE BOOKING IN ADMIN BACKEND
-  const storeBooking = async (booking) => {
-    try {
-      console.log("SENDING BOOKING TO ADMIN:", booking.sourceBookingId);
-
-      const response = await axios.post(
-        `${ADMIN_API}/bookings/store`,
-        booking
-      );
-
-      console.log(
-        "ADMIN STORE RESPONSE:",
-        booking.sourceBookingId,
-        response.data
-      );
-
-      return response.data;
-    } catch (error) {
-      console.error(
-        "ADMIN STORE ERROR:",
-        booking.sourceBookingId,
-        error.response?.data || error.message
-      );
-
-      return null;
-    }
-  };
-
-  // FETCH BOOKINGS FROM USER BACKEND
+  // FETCH BOOKINGS FROM ADMIN BACKEND
   const fetchBookings = async () => {
     try {
       setLoading(true);
 
-      console.log("Fetching bookings from User Backend...");
+      console.log("Fetching bookings from Admin Backend...");
 
-      // Get User JWT token
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        throw new Error(
-          "User authorization token not found. Please check your login authentication."
-        );
-      }
-
-      // GET BOOKINGS WITH AUTHORIZATION
       const response = await axios.get(
-        `${USER_API}/booking/getbookings`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+        `${ADMIN_API}/bookings/getbookings`
       );
 
-      console.log("USER BOOKING RESPONSE:", response.data);
+      console.log("ADMIN BOOKING RESPONSE:", response.data);
 
       let bookingData = [];
 
@@ -74,68 +30,11 @@ function Bookings() {
         bookingData = response.data.bookings;
       } else if (Array.isArray(response.data.data)) {
         bookingData = response.data.data;
-      } else if (Array.isArray(response.data.data?.bookings)) {
-        bookingData = response.data.data.bookings;
       }
 
-      console.log("BOOKINGS FROM USER BACKEND:", bookingData);
+      console.log("ADMIN BOOKINGS:", bookingData);
 
-      // PREPARE BOOKINGS
-      const finalBookings = bookingData.map((booking) => {
-        let userName = booking.userName || "";
-
-        if (
-          !userName &&
-          Array.isArray(booking.attendees) &&
-          booking.attendees.length > 0
-        ) {
-          userName = booking.attendees[0]?.name || "";
-        }
-
-        if (!userName) {
-          userName = "User";
-        }
-
-        return {
-          sourceBookingId: booking._id,
-          userId: booking.userId || null,
-          userName,
-          userEmail: booking.userEmail || "",
-          eventId: booking.eventId || null,
-          eventName: booking.eventName || "Event",
-          eventDate: booking.eventDate || "",
-          eventTime: booking.eventTime || "",
-          eventLocation: booking.eventLocation || "",
-          eventCategory: booking.eventCategory || "Event",
-          ticketPrice: booking.ticketPrice ?? 0,
-          numberOfTickets: booking.numberOfTickets || 0,
-          attendees: Array.isArray(booking.attendees)
-            ? booking.attendees
-            : [],
-          totalAmount: booking.totalAmount ?? 0,
-          bookingDate: booking.bookingDate || booking.createdAt || "",
-          status: booking.status || "Confirmed",
-        };
-      });
-
-      console.log("FINAL BOOKINGS:", finalBookings);
-
-      // DISPLAY BOOKINGS IMMEDIATELY
-      setBookings(finalBookings);
-      setLoading(false);
-
-      // STORE BOOKINGS IN ADMIN BACKEND
-      console.log("Starting Admin DB sync...");
-
-      Promise.all(
-        finalBookings.map((booking) => storeBooking(booking))
-      )
-        .then(() => {
-          console.log("Admin DB sync process completed.");
-        })
-        .catch((error) => {
-          console.error("ADMIN SYNC ERROR:", error);
-        });
+      setBookings(bookingData);
     } catch (error) {
       console.error(
         "BOOKING FETCH ERROR:",
@@ -143,6 +42,7 @@ function Bookings() {
       );
 
       setBookings([]);
+    } finally {
       setLoading(false);
     }
   };
@@ -187,7 +87,7 @@ function Bookings() {
           {bookings.map((booking) => (
             <div
               className="booking-card"
-              key={booking.sourceBookingId}
+              key={booking._id || booking.sourceBookingId}
             >
               <div className="booking-card-header">
                 <h3>{booking.eventName}</h3>
