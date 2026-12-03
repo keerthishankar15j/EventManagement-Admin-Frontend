@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import adminApi, { ADMIN_API_URL as API_URL } from "../api/axiosConfig";
 import "../styles/AdminMessages.css";
+import { USER_API_BASE_URL } from "../api/apiConfig";
 
 const AdminMessages = () => {
   const [messages, setMessages] = useState([]);
@@ -23,11 +24,19 @@ const AdminMessages = () => {
       setError("");
 
       const response = await adminApi.get(
-        `${API_URL}/user-contact/messages`
+        `${USER_API_BASE_URL}/contact/getcontacts`
       );
 
       if (response.data.success) {
-        setMessages(response.data.data || []);
+        const contacts =
+          response.data.contacts ||
+          response.data.data;
+
+        if (!Array.isArray(contacts)) {
+          throw new Error("Contact API returned an invalid contacts list");
+        }
+
+        setMessages(contacts);
       } else {
         setMessages([]);
       }
@@ -60,11 +69,15 @@ const AdminMessages = () => {
   const handleView = async (id) => {
     try {
       const response = await adminApi.get(
-        `${API_URL}/user-contact/messages/${id}`
+        `${USER_API_BASE_URL}/contact/getcontact/${id}`
       );
 
       if (response.data.success) {
-        setSelectedMessage(response.data.data);
+        setSelectedMessage(
+          response.data.contact ||
+            response.data.data ||
+            response.data
+        );
         setReply("");
       }
     } catch (error) {

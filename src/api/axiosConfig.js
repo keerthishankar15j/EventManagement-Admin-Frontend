@@ -16,7 +16,7 @@ const trustedApiOrigins = new Set(
   [
     ADMIN_API_URL,
     USER_API_URL,
-    "http://localhost:3000",
+    // "http://localhost:3000",
   ].map((apiUrl) => new URL(apiUrl, window.location.origin).origin)
 );
 
