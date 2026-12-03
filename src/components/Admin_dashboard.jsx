@@ -1,10 +1,9 @@
 
 import React, { useEffect, useState } from "react";
-import axios from "axios";
-import {
-  ADMIN_API_BASE_URL as API_URL,
-  USER_API_BASE_URL as BOOKING_API,
-} from "../api/apiConfig";
+import adminApi, {
+  ADMIN_API_URL as API_URL,
+  userApi,
+} from "../api/axiosConfig";
 
 import {
   FiCalendar,
@@ -36,9 +35,7 @@ const Dashboard = () => {
 
   const getEvents = async () => {
     try {
-      setLoading(true);
-
-      const response = await axios.get(
+      const response = await adminApi.get(
         `${API_URL}/events/getevents`
       );
 
@@ -74,26 +71,11 @@ const Dashboard = () => {
 
   const getBookings = async () => {
     try {
-      setBookingLoading(true);
-
       console.log(
         "FETCHING BOOKINGS FOR REVENUE..."
       );
 
-      const adminToken = localStorage.getItem("adminToken");
-
-      if (!adminToken) {
-        throw new Error("Admin session token is missing. Please log in again.");
-      }
-
-      const response = await axios.get(
-        `${BOOKING_API}/booking/getbookings`,
-        {
-          headers: {
-            Authorization: `Bearer ${adminToken}`,
-          },
-        }
-      );
+      const response = await userApi.get("/booking/getbookings");
 
       console.log(
         "DASHBOARD BOOKINGS:",

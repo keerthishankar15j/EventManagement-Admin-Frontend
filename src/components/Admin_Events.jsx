@@ -1,8 +1,7 @@
 
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { ADMIN_API_BASE_URL as API_URL } from "../api/apiConfig";
+import adminApi, { ADMIN_API_URL as API_URL } from "../api/axiosConfig";
 
 import "../styles/Admin_Events.css";
 
@@ -20,7 +19,7 @@ const AdminEvents = () => {
     try {
       setLoading(true);
 
-      const response = await axios.get(
+      const response = await adminApi.get(
         `${API_URL}/events/getevents`
       );
 
@@ -119,7 +118,7 @@ const AdminEvents = () => {
     }
 
     try {
-      await axios.delete(
+      await adminApi.delete(
         `${API_URL}/events/delete/${id}`
       );
 

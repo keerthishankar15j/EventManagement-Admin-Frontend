@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { USER_API_BASE_URL } from "../api/apiConfig";
+import { userApi } from "../api/axiosConfig";
 import "../styles/Userlogin.css";
 
 // =====================================================
@@ -34,28 +34,8 @@ const Admin_users = () => {
 
       setError("");
 
-      const adminToken = localStorage.getItem("adminToken");
-
-      if (!adminToken) {
-        throw new Error("Admin session token is missing. Please log in again.");
-      }
-
-      const response = await fetch(
-        `${USER_API_BASE_URL}/admin/users`,
-        {
-          headers: {
-            Authorization: `Bearer ${adminToken}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          `Server Error: ${response.status}`
-        );
-      }
-
-      const result = await response.json();
+      const response = await userApi.get("/admin/users");
+      const result = response.data;
 
       console.log(
         "Admin Users Response:",

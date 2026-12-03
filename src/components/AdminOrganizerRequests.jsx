@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
-import { ADMIN_API_BASE_URL as API_URL } from "../api/apiConfig";
+import adminApi, { ADMIN_API_URL as API_URL } from "../api/axiosConfig";
 import "../styles/AdminOrganizerRequests.css";
 
 const AdminOrganizerRequests = () => {
@@ -28,7 +27,7 @@ const AdminOrganizerRequests = () => {
 
       setLoading(true);
 
-      const response = await axios.get(
+      const response = await adminApi.get(
         `${API_URL}/organization/requests`
       );
 
@@ -75,7 +74,7 @@ const AdminOrganizerRequests = () => {
 
     try {
 
-      const response = await axios.get(
+      const response = await adminApi.get(
         `${API_URL}/organization/requests/${id}`
       );
 
@@ -135,7 +134,7 @@ const AdminOrganizerRequests = () => {
 
       setActionLoading(true);
 
-      const response = await axios.put(
+      const response = await adminApi.put(
         `${API_URL}/organization/requests/${selectedRequest._id}/status`,
         {
           status: status,

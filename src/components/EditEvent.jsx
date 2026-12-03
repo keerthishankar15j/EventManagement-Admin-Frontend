@@ -3,14 +3,11 @@ import React, {
   useState,
 } from "react";
 
-import axios from "axios";
-
 import {
   useNavigate,
   useParams,
 } from "react-router-dom";
-import { ADMIN_API_BASE_URL as API_URL } from "../api/apiConfig";
-
+import adminApi, { ADMIN_API_URL as API_URL } from "../api/axiosConfig";
 import "../styles/EditEvent.css";
 
 const EditEvent = () => {
@@ -63,7 +60,7 @@ const EditEvent = () => {
         );
 
         const response =
-          await axios.get(
+          await adminApi.get(
             `${API_URL}/events/get/${id}`
           );
 
@@ -386,7 +383,7 @@ const EditEvent = () => {
       // =================================================
 
       const response =
-        await axios.put(
+        await adminApi.put(
           `${API_URL}/events/update/${id}`,
           data
         );

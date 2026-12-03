@@ -1,17 +1,16 @@
-import axios from "axios";
-import { ADMIN_API_BASE_URL } from "./apiConfig";
+import adminApi from "./axiosConfig";
 
 export const syncUsers = async () => {
-  const response = await axios.post(`${ADMIN_API_BASE_URL}/admin/sync-users`);
+  const response = await adminApi.post("/admin/sync-users");
   return response.data;
 };
 
 export const getAllUsers = async () => {
-  const response = await axios.get(`${ADMIN_API_BASE_URL}/admin/users`);
+  const response = await adminApi.get("/admin/users");
   return response.data;
 };
 
 export const getUserById = async (id) => {
-  const response = await axios.get(`${ADMIN_API_BASE_URL}/admin/users/${id}`);
+  const response = await adminApi.get(`/admin/users/${id}`);
   return response.data;
 };

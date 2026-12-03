@@ -7,7 +7,7 @@ This template provides a minimal setup to get React working in Vite with HMR and
 API base URLs are configured centrally in `src/api/apiConfig.js`:
 
 - `VITE_API_URL` for the admin backend (defaults to `https://api-admin-rouge.vercel.app`).
-- `VITE_USER_API_URL` for the user backend (defaults to `https://event-userbackend.vercel.app`).
+- `VITE_API_URL_USER` for the user backend (defaults to `https://event-userbackend.vercel.app`).
 
 For local development, create `.env.local` and set both variables to the corresponding local backend origins. Set the same variables in the production deployment environment to override the defaults there.
 

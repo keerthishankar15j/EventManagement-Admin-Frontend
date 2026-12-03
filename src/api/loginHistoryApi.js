@@ -1,12 +1,11 @@
-import axios from "axios";
-import { ADMIN_API_BASE_URL } from "./apiConfig";
+import adminApi from "./axiosConfig";
 
 export const getLoginHistory = async () => {
-  const response = await axios.get(`${ADMIN_API_BASE_URL}/admin/login-history/history`);
+  const response = await adminApi.get("/admin/login-history/history");
   return response.data;
 };
 
 export const getUserLoginHistory = async (userId) => {
-  const response = await axios.get(`${ADMIN_API_BASE_URL}/admin/login-history/history/${userId}`);
+  const response = await adminApi.get(`/admin/login-history/history/${userId}`);
   return response.data;
 };

@@ -1,8 +1,7 @@
 
 import React, { useState } from "react";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { ADMIN_API_BASE_URL as API_URL } from "../api/apiConfig";
+import adminApi, { ADMIN_API_URL as API_URL } from "../api/axiosConfig";
 
 import "../styles/EditEvent.css";
 
@@ -85,20 +84,9 @@ const AddEvent = () => {
 
       console.log("CREATING EVENT...");
 
-      const adminToken = localStorage.getItem("adminToken");
-
-      if (!adminToken) {
-        throw new Error("Admin session token is missing. Please log in again.");
-      }
-
-      const response = await axios.post(
+      const response = await adminApi.post(
         `${API_URL}/events/create`,
-        data,
-        {
-          headers: {
-            Authorization: `Bearer ${adminToken}`,
-          },
-        }
+        data
       );
 
       console.log(
