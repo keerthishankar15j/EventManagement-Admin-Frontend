@@ -1,6 +1,10 @@
 
-import React, { useEffect, useState } from "react";
-import adminApi from "../api/axiosConfig";
+import { useEffect, useState } from "react";
+import adminApi, {
+  ADMIN_API_URL,
+  USER_API_URL,
+  userApi,
+} from "../api/axiosConfig";
 
 import {
   FiCalendar,
@@ -18,19 +22,13 @@ import "../styles/Admin_Dashboard.css";
 // ADMIN API
 // =====================================================
 
-const API_URL = (
-  import.meta.env.VITE_API_URL ||
-  "https://api-admin-rouge.vercel.app"
-).replace(/\/+$/, "");
+const API_URL = ADMIN_API_URL.replace(/\/+$/, "");
 
 // =====================================================
 // USER BOOKING API
 // =====================================================
 
-const USER_API = (
-  import.meta.env.VITE_API_URL_USER ||
-  "https://event-userbackend.vercel.app"
-).replace(/\/+$/, "");
+const USER_API = USER_API_URL.replace(/\/+$/, "");
 
 // =====================================================
 // DASHBOARD
@@ -50,8 +48,6 @@ const Dashboard = () => {
 
   const getEvents = async () => {
     try {
-      setLoading(true);
-
       const response = await adminApi.get(
         `${API_URL}/events/getevents`
       );
@@ -88,13 +84,11 @@ const Dashboard = () => {
 
   const getBookings = async () => {
     try {
-      setBookingLoading(true);
-
       console.log(
         "FETCHING BOOKINGS FOR REVENUE..."
       );
 
-      const response = await adminApi.get(
+      const response = await userApi.get(
         `${USER_API}/booking/getbookings`
       );
 

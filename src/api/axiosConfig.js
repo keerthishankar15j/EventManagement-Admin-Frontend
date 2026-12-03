@@ -3,20 +3,17 @@ import { clearAdminSession, getAdminToken } from "./adminAuth";
 
 const DEFAULT_ADMIN_API_URL = "https://api-admin-rouge.vercel.app";
 const DEFAULT_USER_API_URL = "https://event-userbackend.vercel.app";
-const ADMIN_API_URL = import.meta.env.VITE_API_URL || DEFAULT_ADMIN_API_URL;
-const USER_API_URL = import.meta.env.VITE_API_URL_USER || DEFAULT_USER_API_URL;
+export const ADMIN_API_URL =
+  import.meta.env.VITE_API_URL || DEFAULT_ADMIN_API_URL;
+export const USER_API_URL =
+  import.meta.env.VITE_API_URL_USER || DEFAULT_USER_API_URL;
+const adminApiOrigin = new URL(
+  ADMIN_API_URL,
+  window.location.origin
+).origin;
 
-const trustedApiOrigins = new Set(
-  [
-    ADMIN_API_URL,
-    USER_API_URL,
-    DEFAULT_ADMIN_API_URL,
-    DEFAULT_USER_API_URL,
-    "http://localhost:3000",
-  ].map((apiUrl) => new URL(apiUrl, window.location.origin).origin)
-);
-
-const adminApi = axios.create();
+const adminApi = axios.create({ baseURL: ADMIN_API_URL });
+export const userApi = axios.create();
 
 const getRequestUrl = (config) => {
   try {
@@ -38,7 +35,14 @@ const redirectToLogin = () => {
 adminApi.interceptors.request.use((config) => {
   const requestUrl = getRequestUrl(config);
 
-  if (!requestUrl || !trustedApiOrigins.has(requestUrl.origin)) {
+  if (!requestUrl || requestUrl.origin !== adminApiOrigin) {
+    return config;
+  }
+
+  if (
+    requestUrl.pathname.replace(/\/+$/, "") === "/admin/login" &&
+    config.method?.toLowerCase() === "post"
+  ) {
     return config;
   }
 
@@ -63,7 +67,8 @@ adminApi.interceptors.response.use(
 
     if (
       requestUrl &&
-      trustedApiOrigins.has(requestUrl.origin) &&
+      requestUrl.origin === adminApiOrigin &&
+      requestUrl.pathname.replace(/\/+$/, "") !== "/admin/login" &&
       isAuthenticationFailure
     ) {
       clearAdminSession();

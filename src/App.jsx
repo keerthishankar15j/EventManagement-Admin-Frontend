@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -5,6 +6,7 @@ import {
   Navigate,
   Outlet,
 } from "react-router-dom";
+import adminApi, { ADMIN_API_URL } from "./api/axiosConfig";
 
 import AdminLogin from "./components/AdminLogin";
 import AdminNavbar from "./components/Admin_navbar";
@@ -16,7 +18,11 @@ import EventDetails from "./components/EventDetails";
 import AdminMessages from "./components/AdminMessages";
 import AdminOrganizerRequests from "./components/AdminOrganizerRequests";
 import Bookings from "./components/Bookings";
-import { hasAdminSession } from "./api/adminAuth";
+import {
+  clearAdminSession,
+  getAdminDetails,
+  hasAdminSession,
+} from "./api/adminAuth";
 
 // =====================================================
 // USERS
@@ -29,7 +35,55 @@ import Userlogin from "./components/Userslogin";
 // =====================================================
 
 const AdminLayout = () => {
-  if (!hasAdminSession()) {
+  const [hasSession] = useState(() => hasAdminSession());
+  const [authState, setAuthState] = useState(
+    hasSession ? "checking" : "unauthenticated"
+  );
+
+  useEffect(() => {
+    if (!hasSession) {
+      return undefined;
+    }
+
+    const storedAdmin = getAdminDetails();
+    let active = true;
+
+    adminApi
+      .get(`${ADMIN_API_URL.replace(/\/+$/, "")}/admin/session`)
+      .then(({ data }) => {
+        const verifiedAdmin = data?.admin;
+        const matchesStoredAdmin =
+          data?.success === true &&
+          verifiedAdmin?.role === "admin" &&
+          verifiedAdmin?._id === storedAdmin?._id &&
+          verifiedAdmin?.email === storedAdmin?.email;
+
+        if (!matchesStoredAdmin) {
+          clearAdminSession();
+        }
+
+        if (active) {
+          setAuthState(
+            matchesStoredAdmin ? "authenticated" : "unauthenticated"
+          );
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setAuthState("unauthenticated");
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [hasSession]);
+
+  if (authState === "checking") {
+    return <div className="admin-auth-check">Checking admin session...</div>;
+  }
+
+  if (authState === "unauthenticated") {
     return <Navigate to="/admin-login" replace />;
   }
 

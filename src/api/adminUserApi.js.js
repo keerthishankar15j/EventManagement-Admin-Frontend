@@ -1,6 +1,6 @@
-import adminApi from "./axiosConfig";
+import adminApi, { ADMIN_API_URL } from "./axiosConfig";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const API_URL = ADMIN_API_URL.replace(/\/+$/, "");
 
 export const syncUsers = async () => {
   const response = await adminApi.post(`${API_URL}/admin/sync-users`);

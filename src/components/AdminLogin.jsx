@@ -1,16 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import adminApi, { ADMIN_API_URL } from "../api/axiosConfig";
 import {
   clearAdminSession,
   saveAdminSession,
 } from "../api/adminAuth";
 import "../styles/AdminLogin.css";
 
-const USER_API_URL = (
-  import.meta.env.VITE_API_URL_USER ||
-  "https://event-userbackend.vercel.app"
-).replace(/\/+$/, "");
+const ADMIN_LOGIN_URL = `${ADMIN_API_URL.replace(/\/+$/, "")}/admin/login`;
 
 const AdminLogin = () => {
   const navigate = useNavigate();
@@ -27,7 +24,7 @@ const AdminLogin = () => {
     clearAdminSession();
 
     try {
-      const response = await axios.post(`${USER_API_URL}/admin/login`, {
+      const response = await adminApi.post(ADMIN_LOGIN_URL, {
         email,
         password,
       });
