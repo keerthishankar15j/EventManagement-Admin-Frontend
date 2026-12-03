@@ -4,11 +4,12 @@
 
 .admin-login-page {
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   justify-content: center;
   align-items: center;
 
-  padding: 30px;
+  padding: clamp(20px, 5vw, 36px);
 
   background:
     radial-gradient(circle at top left, #eee8ff, transparent 35%),
@@ -29,12 +30,13 @@
 
   background: rgba(255, 255, 255, 0.95);
 
-  padding: 42px 40px;
+  padding: clamp(30px, 6vw, 42px) clamp(24px, 6vw, 40px);
 
   border-radius: 24px;
 
   box-shadow:
-    0 20px 60px rgba(30, 30, 60, 0.12);
+    0 20px 60px rgba(30, 30, 60, 0.12),
+    0 4px 14px rgba(108, 59, 255, 0.05);
 
   border: 1px solid rgba(255, 255, 255, 0.8);
 
@@ -122,14 +124,14 @@
 ===================================================== */
 
 .input-group {
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 
 .input-group label {
   display: block;
 
-  margin-bottom: 8px;
+  margin-bottom: 9px;
 
   font-size: 14px;
 
@@ -148,6 +150,7 @@
 
   box-sizing: border-box;
 
+  min-height: 50px;
   padding: 14px 15px;
 
   border: 1px solid #dedee8;
@@ -162,7 +165,10 @@
 
   outline: none;
 
-  transition: all 0.25s ease;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 
@@ -191,34 +197,58 @@
 
 
 .password-box input {
-  padding-right: 70px;
+  padding-right: 54px;
 }
 
 
 .show-password {
   position: absolute;
 
-  right: 12px;
+  right: 8px;
   top: 50%;
+
+  width: 40px;
+  height: 40px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 
   transform: translateY(-50%);
 
   border: none;
+  border-radius: 9px;
 
   background: transparent;
 
   color: #6c3bff;
 
-  font-size: 12px;
-
-  font-weight: 700;
-
   cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.show-password svg {
+  width: 20px;
+  height: 20px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 
 .show-password:hover {
   color: #4f20d8;
+  background: rgba(108, 59, 255, 0.08);
+}
+
+.show-password:focus-visible {
+  outline: 2px solid #6c3bff;
+  outline-offset: 2px;
 }
 
 
@@ -242,6 +272,8 @@
   font-size: 13px;
 
   font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 
@@ -252,7 +284,8 @@
 .admin-login-btn {
   width: 100%;
 
-  padding: 14px;
+  min-height: 50px;
+  padding: 14px 18px;
 
   border: none;
 
@@ -272,7 +305,15 @@
 
   cursor: pointer;
 
-  transition: all 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
 
   box-shadow:
     0 10px 22px rgba(108, 59, 255, 0.25);
@@ -284,6 +325,35 @@
 
   box-shadow:
     0 14px 28px rgba(108, 59, 255, 0.32);
+}
+
+.admin-login-btn:focus-visible {
+  outline: 3px solid rgba(108, 59, 255, 0.35);
+  outline-offset: 3px;
+}
+
+.admin-login-btn:disabled {
+  cursor: wait;
+  opacity: 0.82;
+  transform: none;
+  box-shadow: 0 6px 16px rgba(108, 59, 255, 0.2);
+}
+
+.login-spinner {
+  width: 16px;
+  height: 16px;
+
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+
+  animation: loginSpinner 0.7s linear infinite;
+}
+
+@keyframes loginSpinner {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 
@@ -341,7 +411,7 @@
   }
 
   .admin-login-card {
-    padding: 32px 24px;
+    padding: 30px 22px;
 
     border-radius: 20px;
   }
@@ -350,4 +420,15 @@
     font-size: 26px;
   }
 
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
