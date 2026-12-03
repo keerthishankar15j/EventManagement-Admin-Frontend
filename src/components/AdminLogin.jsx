@@ -1,9 +1,7 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { USER_API_BASE_URL } from "../api/apiConfig";
 import "../styles/AdminLogin.css";
-
-const ADMIN_EMAIL = "admin@eventhub.com";
-const ADMIN_PASSWORD = "Admin@123";
 
 const AdminLogin = () => {
   const navigate = useNavigate();
@@ -12,18 +10,39 @@ const AdminLogin = () => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
     setError("");
+    setLoading(true);
 
-    if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-      localStorage.setItem("adminLoggedIn", "true");
+    try {
+      const response = await fetch(`${USER_API_BASE_URL}/admin/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
+      const result = await response.json();
 
+      if (!response.ok || !result.success || !result.token || !result.admin) {
+        throw new Error(result.message || "Invalid admin email or password");
+      }
+
+      localStorage.setItem("adminToken", result.token);
+      localStorage.setItem("admin", JSON.stringify(result.admin));
       navigate("/admin-dashboard");
-    } else {
-      setError("Invalid admin email or password");
+    } catch (loginError) {
+      setError(
+        loginError instanceof TypeError
+          ? "Unable to connect to the admin server"
+          : loginError.message || "Admin login failed"
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -86,8 +105,8 @@ const AdminLogin = () => {
             </p>
           )}
 
-          <button type="submit" className="admin-login-btn">
-            Sign In
+          <button type="submit" className="admin-login-btn" disabled={loading}>
+            {loading ? "Signing In..." : "Sign In"}
           </button>
 
         </form>

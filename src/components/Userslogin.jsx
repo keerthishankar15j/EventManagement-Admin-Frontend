@@ -1,14 +1,6 @@
 import React, { useEffect, useState } from "react";
+import { USER_API_BASE_URL } from "../api/apiConfig";
 import "../styles/Userlogin.css";
-
-// =====================================================
-// ADMIN BACKEND API
-// =====================================================
-
-const API_URL = (
-  import.meta.env.VITE_API_URL ||
-  "https://api-admin-rouge.vercel.app"
-).replace(/\/+$/, "");
 
 // =====================================================
 // ADMIN USERS PAGE
@@ -42,8 +34,19 @@ const Admin_users = () => {
 
       setError("");
 
+      const adminToken = localStorage.getItem("adminToken");
+
+      if (!adminToken) {
+        throw new Error("Admin session token is missing. Please log in again.");
+      }
+
       const response = await fetch(
-        `${API_URL}/login-activity/users`
+        `${USER_API_BASE_URL}/admin/users`,
+        {
+          headers: {
+            Authorization: `Bearer ${adminToken}`,
+          },
+        }
       );
 
       if (!response.ok) {
@@ -55,7 +58,7 @@ const Admin_users = () => {
       const result = await response.json();
 
       console.log(
-        "Login Activity Response:",
+        "Admin Users Response:",
         result
       );
 
@@ -67,10 +70,16 @@ const Admin_users = () => {
 
       if (
         result.success &&
+        Array.isArray(result.users)
+      ) {
+        userList = result.users;
+      }
+      else if (
+        result.success &&
         Array.isArray(result.data?.users)
       ) {
         userList = result.data.users;
-      } 
+      }
       else if (
         result.success &&
         Array.isArray(result.data)
@@ -87,13 +96,12 @@ const Admin_users = () => {
 
     } catch (error) {
 
-      console.error(
-        "Login Activity Error:",
-        error
-      );
+      console.error("Admin Users Error:", error);
 
       setError(
-        "Unable to connect to the admin server"
+        error instanceof TypeError
+          ? "Unable to connect to the admin server"
+          : error.message || "Unable to load admin users"
       );
 
     } finally {
@@ -185,7 +193,7 @@ const Admin_users = () => {
         ||
 
         String(
-          user.status || ""
+          user.role || ""
         )
           .toLowerCase()
           .includes(searchText)
@@ -199,22 +207,13 @@ const Admin_users = () => {
   // STATISTICS
   // ===================================================
 
-  const totalRecords =
-    users.length;
+  const adminCount = users.filter(
+    (user) => String(user.role || "").toLowerCase() === "admin"
+  ).length;
 
-  const activeUsers =
-    users.filter(
-      (user) =>
-        String(
-          user.status || ""
-        ).toLowerCase() === "active"
-    ).length;
-
-  const loggedOutUsers =
-    users.filter(
-      (user) =>
-        user.logoutTime
-    ).length;
+  const regularUserCount = users.filter(
+    (user) => String(user.role || "").toLowerCase() === "user"
+  ).length;
 
   // ===================================================
   // INITIAL LOADING
@@ -342,11 +341,11 @@ const Admin_users = () => {
           <div>
 
             <span>
-              Total Records
+              Total Users
             </span>
 
             <strong>
-              {totalRecords}
+              {users.length}
             </strong>
 
           </div>
@@ -365,11 +364,11 @@ const Admin_users = () => {
           <div>
 
             <span>
-              Active Users
+              Admins
             </span>
 
             <strong>
-              {activeUsers}
+              {adminCount}
             </strong>
 
           </div>
@@ -388,11 +387,11 @@ const Admin_users = () => {
           <div>
 
             <span>
-              Logged Out
+              Standard Users
             </span>
 
             <strong>
-              {loggedOutUsers}
+              {regularUserCount}
             </strong>
 
           </div>
@@ -415,7 +414,7 @@ const Admin_users = () => {
 
           <input
             type="text"
-            placeholder="Search name, email or status..."
+            placeholder="Search name, email or role..."
             value={search}
             onChange={(e) =>
               setSearch(e.target.value)
@@ -463,13 +462,11 @@ const Admin_users = () => {
               </th>
 
               <th>
-                Email
+                Phone
               </th>
 
-              
-
               <th>
-                Status
+                Role
               </th>
 
               <th>
@@ -491,7 +488,7 @@ const Admin_users = () => {
               <tr>
 
                 <td
-                  colSpan="8"
+                  colSpan="6"
                   className="empty-table"
                 >
 
@@ -567,14 +564,13 @@ const Admin_users = () => {
                     </td>
 
 
-                    {/* EMAIL */}
+                    {/* PHONE */}
 
                     <td>
 
                       <span className="date-text">
 
-                        {user.email ||
-                          "No email"}
+                        {user.phone || "Not available"}
 
                       </span>
 
@@ -584,28 +580,11 @@ const Admin_users = () => {
                     
 
 
-                    {/* STATUS */}
+                    {/* ROLE */}
 
                     <td>
 
-                      <span
-                        className={`status-badge ${
-                          String(
-                            user.status || ""
-                          ).toLowerCase() ===
-                          "active"
-                            ? "active"
-                            : "inactive"
-                        }`}
-                      >
-
-                        <span className="status-dot">
-                        </span>
-
-                        {user.status ||
-                          "Not available"}
-
-                      </span>
+                      {user.role || "Not available"}
 
                     </td>
 

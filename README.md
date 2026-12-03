@@ -2,6 +2,15 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## API base URLs
+
+API base URLs are configured centrally in `src/api/apiConfig.js`:
+
+- `VITE_API_URL` for the admin backend (defaults to `https://api-admin-rouge.vercel.app`).
+- `VITE_USER_API_URL` for the user backend (defaults to `https://event-userbackend.vercel.app`).
+
+For local development, create `.env.local` and set both variables to the corresponding local backend origins. Set the same variables in the production deployment environment to override the defaults there.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

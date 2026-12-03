@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import {
+  ADMIN_API_BASE_URL as ADMIN_API,
+  USER_API_BASE_URL as BOOKING_API,
+} from "../api/apiConfig";
 import "../styles/Bookings.css";
-
-const USER_API = "https://user-api-iota-six.vercel.app";
-const ADMIN_API = "https://api-admin-rouge.vercel.app";
 
 function Bookings() {
   const [bookings, setBookings] = useState([]);
@@ -55,12 +56,23 @@ function Bookings() {
         "Fetching bookings from User Backend..."
       );
 
+      const adminToken = localStorage.getItem("adminToken");
+
+      if (!adminToken) {
+        throw new Error("Admin session token is missing. Please log in again.");
+      }
+
       // -------------------------------------------------
       // GET BOOKINGS
       // -------------------------------------------------
 
       const response = await axios.get(
-        `${USER_API}/booking/getbookings`
+        `${BOOKING_API}/booking/getbookings`,
+        {
+          headers: {
+            Authorization: `Bearer ${adminToken}`,
+          },
+        }
       );
 
       console.log(

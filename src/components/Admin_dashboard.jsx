@@ -1,6 +1,10 @@
 
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import {
+  ADMIN_API_BASE_URL as API_URL,
+  USER_API_BASE_URL as BOOKING_API,
+} from "../api/apiConfig";
 
 import {
   FiCalendar,
@@ -13,22 +17,6 @@ import {
 } from "react-icons/fi";
 
 import "../styles/Admin_Dashboard.css";
-
-// =====================================================
-// ADMIN API
-// =====================================================
-
-const API_URL = (
-  import.meta.env.VITE_API_URL ||
-  "https://api-admin-rouge.vercel.app"
-).replace(/\/+$/, "");
-
-// =====================================================
-// USER BOOKING API
-// =====================================================
-
-const USER_API =
-  "https://user-api-iota-six.vercel.app";
 
 // =====================================================
 // DASHBOARD
@@ -92,8 +80,19 @@ const Dashboard = () => {
         "FETCHING BOOKINGS FOR REVENUE..."
       );
 
+      const adminToken = localStorage.getItem("adminToken");
+
+      if (!adminToken) {
+        throw new Error("Admin session token is missing. Please log in again.");
+      }
+
       const response = await axios.get(
-        `${USER_API}/booking/getbookings`
+        `${BOOKING_API}/booking/getbookings`,
+        {
+          headers: {
+            Authorization: `Bearer ${adminToken}`,
+          },
+        }
       );
 
       console.log(
