@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import adminApi from "../api/axiosConfig";
 
 import {
   FiCalendar,
@@ -27,8 +27,10 @@ const API_URL = (
 // USER BOOKING API
 // =====================================================
 
-const USER_API =
-  "https://event-userbackend.vercel.app";
+const USER_API = (
+  import.meta.env.VITE_API_URL_USER ||
+  "https://event-userbackend.vercel.app"
+).replace(/\/+$/, "");
 
 // =====================================================
 // DASHBOARD
@@ -50,7 +52,7 @@ const Dashboard = () => {
     try {
       setLoading(true);
 
-      const response = await axios.get(
+      const response = await adminApi.get(
         `${API_URL}/events/getevents`
       );
 
@@ -92,7 +94,7 @@ const Dashboard = () => {
         "FETCHING BOOKINGS FOR REVENUE..."
       );
 
-      const response = await axios.get(
+      const response = await adminApi.get(
         `${USER_API}/booking/getbookings`
       );
 

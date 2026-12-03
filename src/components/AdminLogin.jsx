@@ -1,9 +1,16 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import {
+  clearAdminSession,
+  saveAdminSession,
+} from "../api/adminAuth";
 import "../styles/AdminLogin.css";
 
-const ADMIN_EMAIL = "admin@eventhub.com";
-const ADMIN_PASSWORD = "Admin@123";
+const USER_API_URL = (
+  import.meta.env.VITE_API_URL_USER ||
+  "https://event-userbackend.vercel.app"
+).replace(/\/+$/, "");
 
 const AdminLogin = () => {
   const navigate = useNavigate();
@@ -13,17 +20,38 @@ const AdminLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
     setError("");
+    clearAdminSession();
 
-    if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-      localStorage.setItem("adminLoggedIn", "true");
+    try {
+      const response = await axios.post(`${USER_API_URL}/admin/login`, {
+        email,
+        password,
+      });
 
-      navigate("/admin-dashboard");
-    } else {
-      setError("Invalid admin email or password");
+      const result = response.data;
+
+      if (result?.success !== true) {
+        setError(result?.message || "Invalid admin email or password");
+        return;
+      }
+
+      saveAdminSession(result.token, result.admin);
+      navigate("/admin-dashboard", { replace: true });
+    } catch (loginError) {
+      clearAdminSession();
+      const responseMessage = loginError.response?.data?.message;
+
+      setError(
+        typeof responseMessage === "string"
+          ? responseMessage
+          : loginError.response
+            ? "Invalid admin email or password"
+            : "Unable to connect to the login service. Please try again."
+      );
     }
   };
 

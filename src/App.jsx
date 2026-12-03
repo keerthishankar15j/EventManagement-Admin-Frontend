@@ -16,6 +16,7 @@ import EventDetails from "./components/EventDetails";
 import AdminMessages from "./components/AdminMessages";
 import AdminOrganizerRequests from "./components/AdminOrganizerRequests";
 import Bookings from "./components/Bookings";
+import { hasAdminSession } from "./api/adminAuth";
 
 // =====================================================
 // USERS
@@ -28,6 +29,10 @@ import Userlogin from "./components/Userslogin";
 // =====================================================
 
 const AdminLayout = () => {
+  if (!hasAdminSession()) {
+    return <Navigate to="/admin-login" replace />;
+  }
+
   return (
     <div className="admin-layout">
 

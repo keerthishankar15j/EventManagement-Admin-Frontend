@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import adminApi from "../api/axiosConfig";
 import "../styles/Userlogin.css";
 
 // =====================================================
@@ -42,17 +43,11 @@ const Admin_users = () => {
 
       setError("");
 
-      const response = await fetch(
+      const response = await adminApi.get(
         `${API_URL}/login-activity/users`
       );
 
-      if (!response.ok) {
-        throw new Error(
-          `Server Error: ${response.status}`
-        );
-      }
-
-      const result = await response.json();
+      const result = response.data;
 
       console.log(
         "Login Activity Response:",

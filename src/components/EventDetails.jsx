@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   useNavigate,
   useParams,
   useLocation
 } from "react-router-dom";
 
+import adminApi from "../api/axiosConfig";
 import "../styles/EventDetails.css";
 
 const API_URL = (
@@ -79,21 +80,11 @@ function EventDetails() {
 
       try {
 
-        const response = await fetch(
+        const response = await adminApi.get(
           `${API_URL}/events/get/${id}`
         );
 
-        const data =
-          await response.json();
-
-        if (!response.ok) {
-
-          throw new Error(
-            data.message ||
-            "Failed to fetch event"
-          );
-
-        }
+        const data = response.data;
 
         const eventData =
           data.event ||

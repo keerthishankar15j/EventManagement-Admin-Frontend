@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import adminApi from "../api/axiosConfig";
 import "../styles/Bookings.css";
 
 const ADMIN_API = "https://api-admin-rouge.vercel.app";
@@ -16,7 +16,7 @@ function Bookings() {
 
       console.log("Fetching bookings from Admin Backend...");
 
-      const response = await axios.get(
+      const response = await adminApi.get(
         `${ADMIN_API}/bookings/getbookings`
       );
 
