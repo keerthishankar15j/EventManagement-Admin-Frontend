@@ -28,11 +28,13 @@ export const getAdminDetails = () => {
 export const hasAdminSession = () => {
   const token = getAdminToken();
   const admin = getAdminDetails();
+  const adminId = admin?.id ?? admin?._id;
+
   const hasValidSession =
     Boolean(token?.trim()) &&
-    typeof admin?.id === "string" &&
-    admin.id.length > 0 &&
-    typeof admin.email === "string" &&
+    typeof adminId === "string" &&
+    adminId.length > 0 &&
+    typeof admin?.email === "string" &&
     admin.role === "admin";
 
   if (!hasValidSession && (token || admin)) {

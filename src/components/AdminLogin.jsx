@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
-import { USER_LOGIN_API_URL } from "../api/axiosConfig";
+import { userApi, USER_LOGIN_API_URL } from "../api/axiosConfig";
 import {
   clearAdminSession,
   saveAdminSession,
@@ -23,7 +22,7 @@ const AdminLogin = () => {
     clearAdminSession();
 
     try {
-      const response = await axios.post(USER_LOGIN_API_URL, {
+      const response = await userApi.post(USER_LOGIN_API_URL, {
         email,
         password,
       });
@@ -50,7 +49,9 @@ const AdminLogin = () => {
       setError(
         typeof responseMessage === "string"
           ? responseMessage
-          : "Unable to sign in. Please try again."
+          : loginError.response
+            ? "Invalid admin email or password"
+            : "Unable to connect to the login service. Please try again."
       );
     }
   };

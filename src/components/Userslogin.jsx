@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import adminApi from "../api/axiosConfig";
 import "../styles/Userlogin.css";
 
 // =====================================================
@@ -43,7 +43,7 @@ const Admin_users = () => {
 
       setError("");
 
-      const response = await axios.get(
+      const response = await adminApi.get(
         `${API_URL}/login-activity/users`
       );
 

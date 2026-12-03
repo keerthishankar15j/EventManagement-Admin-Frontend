@@ -1,7 +1,7 @@
 
 import React, { useState } from "react";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import adminApi from "../api/axiosConfig";
 
 import "../styles/EditEvent.css";
 
@@ -89,7 +89,7 @@ const AddEvent = () => {
 
       console.log("CREATING EVENT...");
 
-      const response = await axios.post(
+      const response = await adminApi.post(
         `${API_URL}/events/create`,
         data
       );

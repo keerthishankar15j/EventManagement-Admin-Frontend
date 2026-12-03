@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import {
   useNavigate,
   useParams,
   useLocation
 } from "react-router-dom";
 
+import adminApi from "../api/axiosConfig";
 import "../styles/EventDetails.css";
 
 const API_URL = (
@@ -80,7 +80,7 @@ function EventDetails() {
 
       try {
 
-        const response = await axios.get(
+        const response = await adminApi.get(
           `${API_URL}/events/get/${id}`
         );
 

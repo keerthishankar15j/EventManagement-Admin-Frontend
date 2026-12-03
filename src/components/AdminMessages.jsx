@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import adminApi from "../api/axiosConfig";
 import "../styles/AdminMessages.css";
 
 const API_URL =
@@ -25,7 +25,7 @@ const AdminMessages = () => {
     try {
       setError("");
 
-      const response = await axios.get(
+      const response = await adminApi.get(
         `${API_URL}/user-contact/messages`
       );
 
@@ -62,7 +62,7 @@ const AdminMessages = () => {
 
   const handleView = async (id) => {
     try {
-      const response = await axios.get(
+      const response = await adminApi.get(
         `${API_URL}/user-contact/messages/${id}`
       );
 
@@ -94,7 +94,7 @@ const AdminMessages = () => {
     try {
       setReplyLoading(true);
 
-      const response = await axios.post(
+      const response = await adminApi.post(
         `${API_URL}/user-contact/reply/${selectedMessage._id}`,
         {
           reply: reply.trim(),
