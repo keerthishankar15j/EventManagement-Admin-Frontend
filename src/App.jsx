@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import axios from "axios";
 import {
   BrowserRouter,
   Routes,
@@ -5,6 +7,12 @@ import {
   Navigate,
   Outlet,
 } from "react-router-dom";
+import { ADMIN_API_URL } from "./api/axiosConfig";
+import {
+  clearAdminSession,
+  getAdminDetails,
+  hasAdminSession,
+} from "./api/adminAuth";
 
 import AdminLogin from "./components/AdminLogin";
 import AdminNavbar from "./components/Admin_navbar";
@@ -28,6 +36,58 @@ import Userlogin from "./components/Userslogin";
 // =====================================================
 
 const AdminLayout = () => {
+  const [authState, setAuthState] = useState(() =>
+    hasAdminSession() ? "checking" : "unauthenticated"
+  );
+
+  useEffect(() => {
+    if (authState !== "checking") {
+      return undefined;
+    }
+
+    const storedAdmin = getAdminDetails();
+    let active = true;
+
+    axios
+      .get(`${ADMIN_API_URL.replace(/\/+$/, "")}/admin/session`)
+      .then(({ data }) => {
+        const verifiedAdmin = data?.admin;
+        const verifiedId = verifiedAdmin?.id ?? verifiedAdmin?._id;
+        const isAuthenticated =
+          data?.success === true &&
+          String(verifiedId || "") === storedAdmin?.id &&
+          verifiedAdmin?.email === storedAdmin?.email &&
+          verifiedAdmin?.role === "admin";
+
+        if (!isAuthenticated) {
+          clearAdminSession();
+        }
+
+        if (active) {
+          setAuthState(
+            isAuthenticated ? "authenticated" : "unauthenticated"
+          );
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setAuthState("unauthenticated");
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [authState]);
+
+  if (authState === "checking") {
+    return <div className="admin-auth-check">Checking admin session...</div>;
+  }
+
+  if (authState === "unauthenticated") {
+    return <Navigate to="/admin-login" replace />;
+  }
+
   return (
     <div className="admin-layout">
 

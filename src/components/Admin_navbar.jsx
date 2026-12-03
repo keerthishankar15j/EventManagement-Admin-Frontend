@@ -1,6 +1,6 @@
 
-import React from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { clearAdminSession } from "../api/adminAuth";
 import "../styles/Admin_navbar.css";
 
 const AdminNavbar = () => {
@@ -18,15 +18,10 @@ const AdminNavbar = () => {
 
     if (confirmLogout) {
 
-      // Logout success
-      // If you stored login data in localStorage,
-      // remove it here.
-
-      localStorage.removeItem("adminToken");
-      localStorage.removeItem("admin");
+      clearAdminSession();
 
       // Go to admin login page
-      navigate("/admin-login");
+      navigate("/admin-login", { replace: true });
     }
 
     // If Cancel / No → nothing happens
