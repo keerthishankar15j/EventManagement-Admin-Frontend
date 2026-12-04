@@ -6,6 +6,51 @@ import "../styles/Bookings.css";
 function Bookings() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [resendingBookingId, setResendingBookingId] = useState(null);
+
+  const resendConfirmationEmail = async (bookingId) => {
+    try {
+      setResendingBookingId(bookingId);
+
+      const response = await userApi.post(
+        `/booking/resend-confirmation/${bookingId}`
+      );
+
+      if (response.data.emailSent === true) {
+        setBookings((currentBookings) =>
+          currentBookings.map((booking) =>
+            booking._id === bookingId
+              ? { ...booking, emailSent: true }
+              : booking
+          )
+        );
+        alert(
+          response.data.message ||
+            "Booking confirmation email sent successfully."
+        );
+        return;
+      }
+
+      throw new Error(
+        response.data.emailError ||
+          response.data.message ||
+          "Booking confirmation email could not be sent."
+      );
+    } catch (error) {
+      console.error(
+        "BOOKING EMAIL RESEND ERROR:",
+        error.response?.data || error.message
+      );
+      alert(
+        error.response?.data?.emailError ||
+          error.response?.data?.message ||
+          error.message ||
+          "Booking confirmation email could not be sent."
+      );
+    } finally {
+      setResendingBookingId(null);
+    }
+  };
 
   // FETCH BOOKINGS FROM ADMIN BACKEND
   const fetchBookings = async () => {
@@ -110,6 +155,29 @@ function Bookings() {
                 <p>
                   <strong>Email:</strong> {booking.userEmail}
                 </p>
+              </div>
+
+              <div className="booking-section booking-email-section">
+                <h4>Confirmation Email</h4>
+                <p>
+                  {booking.emailSent === true
+                    ? "Sent"
+                    : "Not confirmed as sent"}
+                </p>
+                {booking.emailSent !== true && (
+                  <button
+                    className="resend-booking-email"
+                    type="button"
+                    disabled={resendingBookingId === booking._id}
+                    onClick={() =>
+                      resendConfirmationEmail(booking._id)
+                    }
+                  >
+                    {resendingBookingId === booking._id
+                      ? "Sending..."
+                      : "Resend confirmation email"}
+                  </button>
+                )}
               </div>
 
               <div className="booking-section">
