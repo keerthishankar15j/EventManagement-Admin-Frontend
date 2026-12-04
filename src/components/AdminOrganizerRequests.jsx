@@ -174,8 +174,16 @@ const AdminOrganizerRequests = () => {
         error
       );
 
+      const errorDetails = [
+        error.response?.data?.message,
+        error.response?.data?.error,
+      ]
+        .filter(Boolean)
+        .join("\n");
+
       alert(
-        error.response?.data?.message ||
+        errorDetails ||
+          error.message ||
           "Failed to update request"
       );
 
