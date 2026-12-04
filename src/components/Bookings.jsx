@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from "react";
-import { userApi } from "../api/axiosConfig";
+import adminApi, { userApi } from "../api/axiosConfig";
 import "../styles/Bookings.css";
 
 function Bookings() {
@@ -8,12 +8,21 @@ function Bookings() {
   const [loading, setLoading] = useState(true);
   const [resendingBookingId, setResendingBookingId] = useState(null);
 
-  const resendConfirmationEmail = async (bookingId) => {
+  const resendConfirmationEmail = async (booking) => {
+    const bookingId = String(booking._id);
+    const sourceBookingId = String(
+      booking.sourceBookingId || booking._id
+    );
+
     try {
       setResendingBookingId(bookingId);
 
-      const response = await userApi.post(
-        `/booking/resend-confirmation/${bookingId}`
+      const response = await adminApi.post(
+        `/bookings/resend-confirmation/${sourceBookingId}`,
+        {
+          ...booking,
+          sourceBookingId,
+        }
       );
 
       if (response.data.emailSent === true) {
@@ -57,26 +66,64 @@ function Bookings() {
     try {
       setLoading(true);
 
-      console.log("Fetching bookings from User Backend...");
+      console.log("Fetching bookings and delivery status...");
 
-      const response = await userApi.get("/booking/getbookings");
+      const [userResult, adminResult] = await Promise.allSettled([
+        userApi.get("/booking/getbookings"),
+        adminApi.get("/bookings/getbookings"),
+      ]);
 
-      console.log(
-        "USER BOOKING RESPONSE:",
-        response.data
-      );
+      if (userResult.status === "rejected") {
+        throw userResult.reason;
+      }
 
       let bookingData = [];
 
-      if (Array.isArray(response.data)) {
-        bookingData = response.data;
-      } else if (Array.isArray(response.data.bookings)) {
-        bookingData = response.data.bookings;
-      } else if (Array.isArray(response.data.data)) {
-        bookingData = response.data.data;
+      const userResponse = userResult.value;
+      const adminBookings =
+        adminResult.status === "fulfilled" &&
+        Array.isArray(adminResult.value.data.bookings)
+          ? adminResult.value.data.bookings
+          : [];
+
+      if (adminResult.status === "rejected") {
+        console.error(
+          "ADMIN BOOKING EMAIL STATUS FETCH ERROR:",
+          adminResult.reason.response?.data ||
+            adminResult.reason.message
+        );
       }
 
-      console.log("ADMIN BOOKINGS:", bookingData);
+      if (Array.isArray(userResponse.data)) {
+        bookingData = userResponse.data;
+      } else if (Array.isArray(userResponse.data.bookings)) {
+        bookingData = userResponse.data.bookings;
+      } else if (Array.isArray(userResponse.data.data)) {
+        bookingData = userResponse.data.data;
+      }
+
+      const adminBookingBySourceId = new Map(
+        adminBookings.map((booking) => [
+          String(booking.sourceBookingId),
+          booking,
+        ])
+      );
+
+      bookingData = bookingData.map((booking) => {
+        const sourceBookingId = String(
+          booking.sourceBookingId || booking._id
+        );
+        const adminBooking =
+          adminBookingBySourceId.get(sourceBookingId);
+
+        return {
+          ...booking,
+          sourceBookingId,
+          emailSent: adminBooking
+            ? adminBooking.emailSent === true
+            : booking.emailSent === true,
+        };
+      });
 
       setBookings(bookingData);
     } catch (error) {
@@ -170,7 +217,7 @@ function Bookings() {
                     type="button"
                     disabled={resendingBookingId === booking._id}
                     onClick={() =>
-                      resendConfirmationEmail(booking._id)
+                      resendConfirmationEmail(booking)
                     }
                   >
                     {resendingBookingId === booking._id
