@@ -1,5 +1,14 @@
 
 import { NavLink, useNavigate } from "react-router-dom";
+import {
+  CalendarDays,
+  LayoutDashboard,
+  LogOut,
+  MessageSquareText,
+  Ticket,
+  UserRoundCheck,
+  UsersRound,
+} from "lucide-react";
 import { clearAdminSession } from "../api/adminAuth";
 import "../styles/Admin_navbar.css";
 
@@ -79,7 +88,7 @@ const AdminNavbar = () => {
           }
         >
           <span className="menu-icon">
-            ⌂
+            <LayoutDashboard aria-hidden="true" />
           </span>
 
           <span className="menu-text">
@@ -98,7 +107,7 @@ const AdminNavbar = () => {
           }
         >
           <span className="menu-icon">
-            ◇
+            <CalendarDays aria-hidden="true" />
           </span>
 
           <span className="menu-text">
@@ -117,7 +126,7 @@ const AdminNavbar = () => {
           }
         >
           <span className="menu-icon">
-            ♙
+            <UsersRound aria-hidden="true" />
           </span>
 
           <span className="menu-text">
@@ -136,7 +145,7 @@ const AdminNavbar = () => {
           }
         >
           <span className="menu-icon">
-            ◈
+            <UserRoundCheck aria-hidden="true" />
           </span>
 
           <span className="menu-text">
@@ -155,7 +164,7 @@ const AdminNavbar = () => {
           }
         >
           <span className="menu-icon">
-            ✉
+            <MessageSquareText aria-hidden="true" />
           </span>
 
           <span className="menu-text">
@@ -174,7 +183,7 @@ const AdminNavbar = () => {
           }
         >
           <span className="menu-icon">
-            📋
+            <Ticket aria-hidden="true" />
           </span>
 
           <span className="menu-text">
@@ -196,7 +205,7 @@ const AdminNavbar = () => {
       >
 
         <span className="logout-icon">
-          ↪
+          <LogOut aria-hidden="true" />
         </span>
 
         <span>
