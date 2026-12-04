@@ -172,6 +172,10 @@ const AdminMessages = () => {
       <div className="messages-header">
 
         <div>
+          <span className="messages-eyebrow">
+            SUPPORT INBOX
+          </span>
+
           <h1>Messages</h1>
 
           <p>
@@ -254,7 +258,7 @@ const AdminMessages = () => {
                 <tr key={item._id}>
 
                   <td>
-                    <div className="user-info">
+                    <div className="message-user-info">
 
                       <strong>
                         {item.name || "Unknown User"}

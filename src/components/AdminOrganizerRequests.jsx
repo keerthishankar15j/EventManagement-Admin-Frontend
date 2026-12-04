@@ -237,6 +237,10 @@ const AdminOrganizerRequests = () => {
 
         <div>
 
+          <span className="organizer-eyebrow">
+            PARTNER PROGRAM
+          </span>
+
           <h1>
             Organizer Requests
           </h1>
@@ -303,12 +307,12 @@ const AdminOrganizerRequests = () => {
 
                   <td>
 
-                    <div className="user-info">
+                    <div className="organizer-user-info">
 
                       <strong>
                         {item.organizerName ||
                           item.name ||
-                          "Unknown"}
+                          "Organizer"}
                       </strong>
 
                       <span>
