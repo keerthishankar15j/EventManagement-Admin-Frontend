@@ -306,7 +306,8 @@ const AdminOrganizerRequests = () => {
                     <div className="user-info">
 
                       <strong>
-                        {item.name ||
+                        {item.organizerName ||
+                          item.name ||
                           "Unknown"}
                       </strong>
 
@@ -334,7 +335,8 @@ const AdminOrganizerRequests = () => {
 
                   <td>
 
-                    {item.eventCategory ||
+                    {item.category ||
+                      item.eventCategory ||
                       "-"}
 
                   </td>
@@ -464,7 +466,8 @@ const AdminOrganizerRequests = () => {
                   <label>Name</label>
 
                   <p>
-                    {selectedRequest.name ||
+                    {selectedRequest.organizerName ||
+                      selectedRequest.name ||
                       "-"}
                   </p>
 
@@ -522,7 +525,8 @@ const AdminOrganizerRequests = () => {
                   <label>Category</label>
 
                   <p>
-                    {selectedRequest.eventCategory ||
+                    {selectedRequest.category ||
+                      selectedRequest.eventCategory ||
                       "-"}
                   </p>
 
@@ -571,6 +575,32 @@ const AdminOrganizerRequests = () => {
                   <p>
                     {selectedRequest.expectedParticipants ||
                       "-"}
+                  </p>
+
+                </div>
+
+                <div>
+
+                  <label>Ticket Fee</label>
+
+                  <p>
+                    {selectedRequest.ticketFee !== undefined &&
+                    selectedRequest.ticketFee !== null
+                      ? `₹${selectedRequest.ticketFee}`
+                      : "-"}
+                  </p>
+
+                </div>
+
+                <div>
+
+                  <label>Estimated Budget</label>
+
+                  <p>
+                    {selectedRequest.estimatedBudget !== undefined &&
+                    selectedRequest.estimatedBudget !== null
+                      ? `₹${selectedRequest.estimatedBudget}`
+                      : "-"}
                   </p>
 
                 </div>
