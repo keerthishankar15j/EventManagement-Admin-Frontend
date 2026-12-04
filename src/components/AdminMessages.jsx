@@ -148,6 +148,12 @@ const AdminMessages = () => {
     );
   });
 
+  const isReplyCompleted = (item) =>
+    item.replied === true ||
+    ["resolved", "replied"].includes(
+      String(item.status || "").toLowerCase()
+    );
+
   // =====================================================
   // LOADING
   // =====================================================
@@ -285,12 +291,12 @@ const AdminMessages = () => {
 
                     <span
                       className={`status-badge ${
-                        item.replied
+                        isReplyCompleted(item)
                           ? "replied"
                           : "pending"
                       }`}
                     >
-                      {item.replied
+                      {isReplyCompleted(item)
                         ? "Replied"
                         : item.status || "Pending"}
                     </span>
