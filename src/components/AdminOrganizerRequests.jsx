@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import adminApi, { ADMIN_API_URL as API_URL } from "../api/axiosConfig";
 import "../styles/AdminOrganizerRequests.css";
-import { USER_API_BASE_URL } from "../api/apiConfig";
 
 const AdminOrganizerRequests = () => {
 
@@ -29,13 +28,15 @@ const AdminOrganizerRequests = () => {
       setLoading(true);
 
       const response = await adminApi.get(
-        `${USER_API_BASE_URL}/organizer-requests/getrequests`
+        `${API_URL}/organization/requests`
       );
 
       if (response.data.success) {
 
         setRequests(
-          response.data.data || []
+          response.data.data ||
+          response.data.requests ||
+          []
         );
 
       } else {
