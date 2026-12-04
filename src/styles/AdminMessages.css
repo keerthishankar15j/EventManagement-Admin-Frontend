@@ -473,7 +473,8 @@
 }
 
 .messages-page .cancel-btn,
-.messages-page .send-reply-btn {
+.messages-page .send-reply-btn,
+.messages-page .mark-replied-btn {
   border-radius: 9px;
   padding: 11px 18px;
   font: inherit;
@@ -486,6 +487,17 @@
   border: 1px solid #e2e3ec;
   background: #fff;
   color: #59647a;
+}
+
+.messages-page .mark-replied-btn {
+  border: 1px solid #f3d9a6;
+  background: #fff8e8;
+  color: #855b13;
+}
+
+.messages-page .mark-replied-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .messages-page .send-reply-btn {

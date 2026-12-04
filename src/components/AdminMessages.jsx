@@ -133,6 +133,52 @@ const AdminMessages = () => {
     }
   };
 
+  const markRepliedWithoutSendingEmail = async () => {
+    if (!selectedMessage?._id) {
+      alert("Message ID not found");
+      return;
+    }
+
+    if (!reply.trim()) {
+      alert("Enter the reply that was already sent");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Use this only if the reply email was already sent. This will update the status without sending another email. Continue?"
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      setReplyLoading(true);
+
+      const response = await adminApi.put(
+        `${API_URL}/user-contact/reply/${selectedMessage._id}/status`,
+        { reply: reply.trim() }
+      );
+
+      if (response.data.success) {
+        alert(response.data.message);
+        setReply("");
+        setSelectedMessage(null);
+        fetchMessages();
+      } else {
+        alert(response.data.message || "Failed to update message status");
+      }
+    } catch (error) {
+      console.error("Mark message replied error:", error);
+      alert(
+        error.response?.data?.message ||
+          "Failed to update message status"
+      );
+    } finally {
+      setReplyLoading(false);
+    }
+  };
+
   // =====================================================
   // SEARCH
   // =====================================================
@@ -453,6 +499,16 @@ const AdminMessages = () => {
               />
 
               <div className="reply-actions">
+
+                {!isReplyCompleted(selectedMessage) && (
+                  <button
+                    className="mark-replied-btn"
+                    onClick={markRepliedWithoutSendingEmail}
+                    disabled={replyLoading}
+                  >
+                    Mark Replied (No Email)
+                  </button>
+                )}
 
                 <button
                   className="cancel-btn"
