@@ -16,6 +16,7 @@ import EventDetails from "./components/EventDetails";
 import AdminMessages from "./components/AdminMessages";
 import AdminOrganizerRequests from "./components/AdminOrganizerRequests";
 import Bookings from "./components/Bookings";
+import SuspiciousUsers from "./components/SuspiciousUsers";
 import { hasAdminSession } from "./api/adminAuth";
 
 // =====================================================
@@ -134,6 +135,11 @@ function App() {
           <Route
             path="/users"
             element={<Userlogin />}
+          />
+
+          <Route
+            path="/suspicious-users"
+            element={<SuspiciousUsers />}
           />
 
           {/* =================================================

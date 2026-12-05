@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   LogOut,
   MessageSquareText,
+  ShieldAlert,
   Ticket,
   UserRoundCheck,
   UsersRound,
@@ -131,6 +132,23 @@ const AdminNavbar = () => {
 
           <span className="menu-text">
             Users
+          </span>
+        </NavLink>
+
+        <NavLink
+          to="/suspicious-users"
+          className={({ isActive }) =>
+            isActive
+              ? "menu-item active"
+              : "menu-item"
+          }
+        >
+          <span className="menu-icon">
+            <ShieldAlert aria-hidden="true" />
+          </span>
+
+          <span className="menu-text">
+            Suspicious Users
           </span>
         </NavLink>
 
