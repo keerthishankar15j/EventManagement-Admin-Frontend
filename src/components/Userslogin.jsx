@@ -1,621 +1,304 @@
-import React, { useEffect, useState } from "react";
-import { userApi } from "../api/axiosConfig";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { extractLoginEvents, getLoginHistory } from "../api/loginHistoryApi";
 import "../styles/Userlogin.css";
 
-// =====================================================
-// ADMIN USERS PAGE
-// =====================================================
+const formatDate = (value) => {
+  if (!value) return "Not available";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Not available";
+  return date.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
 
-const Admin_users = () => {
+const safeText = (value, fallback = "Not available") =>
+  typeof value === "string" && value.trim() ? value : fallback;
 
-  const [users, setUsers] = useState([]);
+const AdminUsers = () => {
+  const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [loginStatus, setLoginStatus] = useState("");
+  const [loginMethod, setLoginMethod] = useState("");
+  const [sortNewest, setSortNewest] = useState(true);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [limit, setLimit] = useState(100);
+  const requestRef = useRef(null);
+  const requestIdRef = useRef(0);
 
-  // ===================================================
-  // GET USER DATA
-  // ===================================================
+  const fetchEvents = async (initialLoad = false) => {
+    const requestId = ++requestIdRef.current;
+    requestRef.current?.abort();
+    requestRef.current = new AbortController();
 
-  const fetchUsers = async (initialLoad = false) => {
+    if (initialLoad) setLoading(true);
+    else setRefreshing(true);
+    setError("");
+
+    const params = { page, limit: 100 };
+    if (loginStatus) params.loginStatus = loginStatus;
+    if (loginMethod) params.loginMethod = loginMethod;
 
     try {
-
-      // First page load only
-      if (initialLoad) {
-        setLoading(true);
-      }
-
-      // Manual refresh only
-      if (!initialLoad) {
-        setRefreshing(true);
-      }
-
-      setError("");
-
-      const response = await userApi.get("/admin/users");
-      const result = response.data;
-
-      console.log(
-        "Admin Users Response:",
-        result
-      );
-
-      // =================================================
-      // GET USERS ARRAY
-      // =================================================
-
-      let userList = [];
-
-      if (
-        result.success &&
-        Array.isArray(result.users)
-      ) {
-        userList = result.users;
-      }
-      else if (
-        result.success &&
-        Array.isArray(result.data?.users)
-      ) {
-        userList = result.data.users;
-      }
-      else if (
-        result.success &&
-        Array.isArray(result.data)
-      ) {
-        userList = result.data;
-      }
-
-      console.log(
-        "Users received:",
-        userList
-      );
-
-      setUsers(userList);
-
+      const result = await getLoginHistory(params, requestRef.current.signal);
+      if (requestId !== requestIdRef.current) return;
+      const extracted = extractLoginEvents(result);
+      setEvents(extracted.events);
+      setTotal(extracted.total);
+      setLimit(extracted.limit);
+      setPage(extracted.page);
     } catch (error) {
-
-      console.error("Admin Users Error:", error);
-
+      if (error.code === "ERR_CANCELED" || requestId !== requestIdRef.current) return;
+      const status = error.response?.status;
       setError(
-        error instanceof TypeError
-          ? "Unable to connect to the admin server"
-          : error.message || "Unable to load admin users"
+        status
+          ? `Login activity request failed (${status}).`
+          : "Unable to connect to the admin server."
       );
-
     } finally {
-
-      if (initialLoad) {
-        setLoading(false);
-      }
-
+      if (initialLoad && requestId === requestIdRef.current) setLoading(false);
       setRefreshing(false);
-
     }
-
   };
-
-  // ===================================================
-  // LOAD USERS ONLY ONCE
-  // ===================================================
 
   useEffect(() => {
-
-    console.log(
-      "USERS PAGE: Initial API call"
-    );
-
-    fetchUsers(true);
-
-    // IMPORTANT:
-    // NO setInterval()
-    // NO automatic refresh
-
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchEvents(true);
+    return () => requestRef.current?.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ===================================================
-  // FORMAT DATE
-  // ===================================================
+  useEffect(() => {
+    if (loading) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchEvents(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, loginStatus, loginMethod]);
 
-  const formatDate = (date) => {
+  const filteredEvents = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    const matches = events.filter((event) => {
+      if (!query) return true;
+      return (
+        safeText(event.userEmail, "").toLowerCase().includes(query) ||
+        String(event.userId || "").toLowerCase().includes(query)
+      );
+    });
 
-    if (!date) {
-      return "Not available";
-    }
+    return [...matches].sort((a, b) => {
+      const aTime = new Date(a.timestamp || a.occurredAt || 0).getTime();
+      const bTime = new Date(b.timestamp || b.occurredAt || 0).getTime();
+      return sortNewest ? bTime - aTime : aTime - bTime;
+    });
+  }, [events, search, sortNewest]);
 
-    const parsedDate = new Date(date);
+  const successfulCount = events.filter(
+    (event) => event.loginStatus === "success"
+  ).length;
+  const failedCount = events.filter(
+    (event) => event.loginStatus === "failure"
+  ).length;
 
-    if (isNaN(parsedDate.getTime())) {
-      return "Invalid date";
-    }
-
-    return parsedDate.toLocaleString(
-      "en-IN",
-      {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-      }
-    );
-
+  const changePage = (nextPage) => {
+    if (nextPage < 1) return;
+    setPage(nextPage);
   };
 
-  // ===================================================
-  // SEARCH
-  // ===================================================
-
-  const filteredUsers = users.filter(
-    (user) => {
-
-      const searchText =
-        search.toLowerCase().trim();
-
-      return (
-
-        String(
-          user.name || ""
-        )
-          .toLowerCase()
-          .includes(searchText)
-
-        ||
-
-        String(
-          user.email || ""
-        )
-          .toLowerCase()
-          .includes(searchText)
-
-        ||
-
-        String(
-          user.role || ""
-        )
-          .toLowerCase()
-          .includes(searchText)
-
-      );
-
-    }
-  );
-
-  // ===================================================
-  // STATISTICS
-  // ===================================================
-
-  const adminCount = users.filter(
-    (user) => String(user.role || "").toLowerCase() === "admin"
-  ).length;
-
-  const regularUserCount = users.filter(
-    (user) => String(user.role || "").toLowerCase() === "user"
-  ).length;
-
-  // ===================================================
-  // INITIAL LOADING
-  // ===================================================
-
   if (loading) {
-
     return (
-
       <div className="users-page">
-
         <div className="users-loading">
-
           <div className="loading-spinner"></div>
-
-          <h3>
-            Loading User Activity...
-          </h3>
-
-          <p>
-            Fetching user details
-          </p>
-
+          <h3>Loading Login Activity...</h3>
+          <p>Fetching login events</p>
         </div>
-
       </div>
-
     );
-
   }
 
-  // ===================================================
-  // MAIN PAGE
-  // ===================================================
-
   return (
-
     <div className="users-page">
-
-      {/* =================================================
-          HEADER
-      ================================================= */}
-
       <div className="users-header">
-
         <div>
-
-          <span className="users-label">
-            USER MANAGEMENT
-          </span>
-
-          <h1>
-            Login Activity
-          </h1>
-
-          <p>
-            Monitor user login and logout
-            activity from the event management
-            system.
-          </p>
-
+          <span className="users-label">SECURITY ACTIVITY</span>
+          <h1>Login Activity</h1>
+          <p>Monitor login attempts from the event management system.</p>
         </div>
-
-        {/* =================================================
-            MANUAL REFRESH
-        ================================================= */}
-
         <button
           type="button"
           className="refresh-btn"
-          onClick={() => fetchUsers(false)}
+          onClick={() => fetchEvents(false)}
           disabled={refreshing}
         >
-
-          {refreshing
-            ? "↻ Refreshing..."
-            : "↻ Refresh"}
-
+          {refreshing ? "↻ Refreshing..." : "↻ Refresh"}
         </button>
-
       </div>
-
-      {/* =================================================
-          ERROR
-      ================================================= */}
 
       {error && (
-
         <div className="users-error">
-
-          <span>
-            ⚠
-          </span>
-
+          <span>⚠</span>
           <div>
-
-            <strong>
-              Unable to load users
-            </strong>
-
-            <p>
-              {error}
-            </p>
-
+            <strong>Unable to load login activity</strong>
+            <p>{error}</p>
           </div>
-
         </div>
-
       )}
 
-      {/* =================================================
-          STATISTICS
-      ================================================= */}
-
       <div className="users-stats">
-
-        {/* TOTAL */}
-
         <div className="stat-card">
-
-          <div className="stat-icon">
-            👥
-          </div>
-
+          <div className="stat-icon">👥</div>
           <div>
-
-            <span>
-              Total Users
-            </span>
-
-            <strong>
-              {users.length}
-            </strong>
-
+            <span>Total Login Events</span>
+            <strong>{search || loginStatus || loginMethod ? successfulCount + failedCount : total}</strong>
           </div>
-
         </div>
-
-
-        {/* ACTIVE */}
-
         <div className="stat-card">
-
-          <div className="stat-icon">
-            ●
-          </div>
-
+          <div className="stat-icon">●</div>
           <div>
-
-            <span>
-              Admins
-            </span>
-
-            <strong>
-              {adminCount}
-            </strong>
-
+            <span>Successful Logins</span>
+            <strong>{successfulCount}</strong>
           </div>
-
         </div>
-
-
-        {/* LOGGED OUT */}
-
         <div className="stat-card">
-
-          <div className="stat-icon">
-            ✓
-          </div>
-
+          <div className="stat-icon">✓</div>
           <div>
-
-            <span>
-              Standard Users
-            </span>
-
-            <strong>
-              {regularUserCount}
-            </strong>
-
+            <span>Failed Logins</span>
+            <strong>{failedCount}</strong>
           </div>
-
         </div>
-
       </div>
-
-      {/* =================================================
-          SEARCH
-      ================================================= */}
-
       <div className="users-toolbar">
-
         <div className="search-box">
-
-          <span>
-            🔍
-          </span>
-
+          <span>🔍</span>
           <input
             type="text"
-            placeholder="Search name, email or role..."
+            placeholder="Search email or user ID..."
             value={search}
-            onChange={(e) =>
-              setSearch(e.target.value)
-            }
+            onChange={(event) => setSearch(event.target.value)}
           />
-
         </div>
-
+        <div className="login-filters">
+          <select
+            aria-label="Filter by login status"
+            value={loginStatus}
+            onChange={(event) => {
+              setPage(1);
+              setLoginStatus(event.target.value);
+            }}
+          >
+            <option value="">All statuses</option>
+            <option value="success">Success</option>
+            <option value="failure">Failure</option>
+          </select>
+          <select
+            aria-label="Filter by login method"
+            value={loginMethod}
+            onChange={(event) => {
+              setPage(1);
+              setLoginMethod(event.target.value);
+            }}
+          >
+            <option value="">All methods</option>
+            <option value="password">Password</option>
+            <option value="google">Google</option>
+          </select>
+          <button
+            type="button"
+            className="sort-btn"
+            onClick={() => setSortNewest((value) => !value)}
+          >
+            Date: {sortNewest ? "Newest" : "Oldest"}
+          </button>
+        </div>
         <div className="record-count">
-
-          Showing{" "}
-
-          <strong>
-            {filteredUsers.length}
-          </strong>
-
-          {" "}of{" "}
-
-          <strong>
-            {users.length}
-          </strong>
-
+          Showing <strong>{filteredEvents.length}</strong> of <strong>{total}</strong>
         </div>
-
       </div>
-
-      {/* =================================================
-          USERS TABLE
-      ================================================= */}
 
       <div className="users-table-container">
-
         <table className="users-table">
-
           <thead>
-
             <tr>
-
-              <th>
-                S NO
-              </th>
-
-              <th>
-                User
-              </th>
-
-              <th>
-                Phone
-              </th>
-
-              <th>
-                Role
-              </th>
-
-              <th>
-                Created At
-              </th>
-
-              <th>
-                Updated At
-              </th>
-
+              <th>User</th>
+              <th>User ID</th>
+              <th>Login Status</th>
+              <th>Login Method</th>
+              <th>Date &amp; Time</th>
+              <th>IP Address</th>
+              <th>Device</th>
+              <th>Browser</th>
             </tr>
-
           </thead>
-
           <tbody>
-
-            {filteredUsers.length === 0 ? (
-
+            {filteredEvents.length === 0 ? (
               <tr>
-
-                <td
-                  colSpan="6"
-                  className="empty-table"
-                >
-
-                  <div>
-                    🔍
-                  </div>
-
-                  <strong>
-                    No user records found
-                  </strong>
-
-                  <p>
-                    Try changing your search.
-                  </p>
-
+                <td colSpan="8" className="empty-table">
+                  <div>🔍</div>
+                  <strong>No login activity found</strong>
+                  <p>Try changing the search or filters.</p>
                 </td>
-
               </tr>
-
             ) : (
+              filteredEvents.map((event, index) => {
+                const status = event.loginStatus === "success"
+                  ? "success"
+                  : event.loginStatus === "failure"
+                    ? "failure"
+                    : "unknown";
+                const method = event.loginMethod === "google"
+                  ? "google"
+                  : event.loginMethod === "password"
+                    ? "password"
+                    : "unknown";
 
-              filteredUsers.map(
-                (user, index) => (
-
-                  <tr
-                    key={
-                      user.id ||
-                      user._id ||
-                      index
-                    }
-                  >
-
-                    {/* NUMBER */}
-
+                return (
+                  <tr key={event.eventId || event._id || `${event.userId || "unknown"}-${index}`}>
                     <td>
-                      {index + 1}
-                    </td>
-
-
-                    {/* USER */}
-
-                    <td>
-
                       <div className="user-info">
-
                         <div className="user-avatar">
-
-                          {String(
-                            user.name ||
-                            "U"
-                          )
-                            .charAt(0)
-                            .toUpperCase()}
-
+                          {safeText(event.userEmail, "U").charAt(0).toUpperCase()}
                         </div>
-
                         <div>
-
-                          <strong>
-                            {user.name ||
-                              "Unknown User"}
-                          </strong>
-
-                          <span>
-                            {user.email ||
-                              "No email"}
-                          </span>
-
+                          <strong>{safeText(event.userEmail, "Unknown User")}</strong>
                         </div>
-
                       </div>
-
                     </td>
-
-
-                    {/* PHONE */}
-
+                    <td>{safeText(event.userId)}</td>
                     <td>
-
-                      <span className="date-text">
-
-                        {user.phone || "Not available"}
-
+                      <span className={`status-badge ${status}`}>
+                        <span className="status-dot"></span>
+                        {status === "unknown" ? "Not available" : status === "success" ? "Success" : "Failure"}
                       </span>
-
                     </td>
-
-
-                    
-
-
-                    {/* ROLE */}
-
                     <td>
-
-                      {user.role || "Not available"}
-
-                    </td>
-
-
-                    {/* CREATED */}
-
-                    <td>
-
-                      <span className="date-text">
-
-                        {formatDate(
-                          user.createdAt
-                        )}
-
+                      <span className={`method-badge ${method}`}>
+                        {method === "unknown" ? "Not available" : method === "google" ? "Google" : "Password"}
                       </span>
-
                     </td>
-
-
-                    {/* UPDATED */}
-
-                    <td>
-
-                      <span className="date-text">
-
-                        {formatDate(
-                          user.updatedAt
-                        )}
-
-                      </span>
-
-                    </td>
-
+                    <td><span className="date-text">{formatDate(event.timestamp || event.occurredAt)}</span></td>
+                    <td>{safeText(event.ipAddress)}</td>
+                    <td>{safeText(event.device)}</td>
+                    <td>{safeText(event.browser)}</td>
                   </tr>
-
-                )
-
-              )
-
+                );
+              })
             )}
-
           </tbody>
-
         </table>
-
       </div>
-
+      <div className="pagination">
+        <button type="button" disabled={page <= 1 || refreshing} onClick={() => changePage(page - 1)}>Previous</button>
+        <span>Page {page}</span>
+        <button type="button" disabled={refreshing || page * limit >= total} onClick={() => changePage(page + 1)}>Next</button>
+      </div>
     </div>
-
   );
-
 };
-
-export default Admin_users;
+export default AdminUsers;

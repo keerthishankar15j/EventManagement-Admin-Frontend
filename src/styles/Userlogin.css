@@ -248,6 +248,28 @@
   margin-bottom: 18px;
 }
 
+.login-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.login-filters select,
+.sort-btn {
+  height: 42px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 11px;
+  background: #171d31;
+  color: #dfe3ef;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.sort-btn {
+  cursor: pointer;
+}
+
 .search-box {
   width: 430px;
 
@@ -337,11 +359,73 @@
 .users-table {
   width: 100%;
 
-  min-width: 1050px;
+  min-width: 1320px;
 
   border-collapse: collapse;
 
   table-layout: fixed;
+}
+
+.method-badge {
+  display: inline-flex;
+  padding: 7px 10px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.method-badge.password {
+  background: rgba(108, 59, 255, 0.15);
+  color: #b7a8ff;
+}
+
+.method-badge.google {
+  background: rgba(66, 133, 244, 0.14);
+  color: #82afff;
+}
+
+.method-badge.unknown {
+  color: #aeb4c3;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.status-badge.success {
+  background: rgba(40, 200, 120, 0.12);
+  color: #64e6a1;
+}
+
+.status-badge.failure {
+  background: rgba(255, 101, 79, 0.12);
+  color: #ff927f;
+}
+
+.status-badge.unknown {
+  background: rgba(255, 255, 255, 0.06);
+  color: #aeb4c3;
+}
+
+.pagination {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  color: #9299ac;
+  font-size: 13px;
+}
+
+.pagination button {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e9ebf2;
+  padding: 9px 13px;
+  cursor: pointer;
+}
+
+.pagination button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 
