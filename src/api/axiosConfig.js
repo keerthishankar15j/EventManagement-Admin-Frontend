@@ -32,9 +32,14 @@ const getRequestUrl = (config) => {
   }
 };
 
-const isUserLoginRequest = (url) =>
-  url.origin === new URL(USER_LOGIN_API_URL).origin &&
-  url.pathname.replace(/\/+$/, "") === new URL(USER_LOGIN_API_URL).pathname;
+const isPublicUserRequest = (url) =>
+  [USER_LOGIN_API_URL, USER_SIGNUP_API_URL].some((endpoint) => {
+    const endpointUrl = new URL(endpoint);
+    return (
+      url.origin === endpointUrl.origin &&
+      url.pathname.replace(/\/+$/, "") === endpointUrl.pathname
+    );
+  });
 
 const redirectToLogin = () => {
   if (window.location.pathname !== "/admin-login") {
@@ -50,7 +55,7 @@ const configureAuthInterceptors = (client) => {
       return config;
     }
 
-    if (isUserLoginRequest(requestUrl)) {
+    if (isPublicUserRequest(requestUrl)) {
       config.headers.delete("Authorization");
       return config;
     }
@@ -77,7 +82,7 @@ const configureAuthInterceptors = (client) => {
       if (
         requestUrl &&
         trustedApiOrigins.has(requestUrl.origin) &&
-        !isUserLoginRequest(requestUrl) &&
+        !isPublicUserRequest(requestUrl) &&
         isAuthenticationFailure
       ) {
         clearAdminSession();
