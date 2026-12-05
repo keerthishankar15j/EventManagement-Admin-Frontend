@@ -11,6 +11,7 @@ export const USER_API_URL = USER_API_BASE_URL;
 const adminApi = axios.create({ baseURL: ADMIN_API_URL });
 export const userApi = axios.create({ baseURL: USER_API_URL });
 export const USER_LOGIN_API_URL = `${USER_API_URL}/admin/login`;
+export const USER_SIGNUP_API_URL = `${USER_API_URL}/signup/get`;
 
 const trustedApiOrigins = new Set(
   [

@@ -1,4 +1,12 @@
-import adminApi from "./axiosConfig";
+import adminApi, {
+  userApi,
+  USER_SIGNUP_API_URL,
+} from "./axiosConfig";
+
+export const getSignupUsers = async () => {
+  const response = await userApi.get(USER_SIGNUP_API_URL);
+  return response.data;
+};
 
 export const syncUsers = async () => {
   const response = await adminApi.post("/admin/sync-users");
