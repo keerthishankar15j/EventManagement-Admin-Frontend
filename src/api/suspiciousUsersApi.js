@@ -17,11 +17,23 @@ export const getSuspiciousUsers = async (params, signal) => {
   });
   const data = getApiData(response, "suspicious users");
 
-  if (!Array.isArray(data.users)) {
+  const users = Array.isArray(data.users)
+    ? data.users
+    : Array.isArray(data)
+      ? data
+      : null;
+
+  if (!users) {
     throw new Error("The suspicious users response has an unexpected format.");
   }
 
-  return data;
+  return {
+    ...data,
+    users,
+    total: response.data.pagination?.total ?? data.total ?? users.length,
+    page: response.data.pagination?.page ?? data.page ?? params.page ?? 1,
+    limit: response.data.pagination?.limit ?? data.limit ?? params.limit ?? 50,
+  };
 };
 
 export const getUserAssessment = async (userId, signal) => {
