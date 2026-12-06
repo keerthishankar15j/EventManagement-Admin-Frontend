@@ -2,6 +2,7 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   CalendarDays,
+  ChartNoAxesCombined,
   LayoutDashboard,
   LogOut,
   MessageSquareText,
@@ -206,6 +207,23 @@ const AdminNavbar = () => {
 
           <span className="menu-text">
             Bookings
+          </span>
+        </NavLink>
+
+        <NavLink
+          to="/ticket-management"
+          className={({ isActive }) =>
+            isActive
+              ? "menu-item active"
+              : "menu-item"
+          }
+        >
+          <span className="menu-icon">
+            <ChartNoAxesCombined aria-hidden="true" />
+          </span>
+
+          <span className="menu-text">
+            Ticket Management
           </span>
         </NavLink>
 

@@ -17,6 +17,7 @@ import AdminMessages from "./components/AdminMessages";
 import AdminOrganizerRequests from "./components/AdminOrganizerRequests";
 import Bookings from "./components/Bookings";
 import SuspiciousUsers from "./components/SuspiciousUsers";
+import TicketManagement from "./components/TicketManagement";
 import Users from "./components/Users";
 import { hasAdminSession } from "./api/adminAuth";
 
@@ -173,6 +174,11 @@ function App() {
           <Route
             path="/bookings"
             element={<Bookings />}
+          />
+
+          <Route
+            path="/ticket-management"
+            element={<TicketManagement />}
           />
 
         </Route>
