@@ -379,7 +379,7 @@ function EventDetails() {
               <div>
 
                 <small>
-                  AVAILABLE TICKETS
+                  TOTAL TICKETS
                 </small>
 
                 <strong>

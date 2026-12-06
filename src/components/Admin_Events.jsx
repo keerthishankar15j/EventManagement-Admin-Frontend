@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import adminApi, { ADMIN_API_URL as API_URL } from "../api/axiosConfig";
+import { getTicketStatistics } from "../api/ticketStatisticsApi";
 
 import "../styles/Admin_Events.css";
 
@@ -9,6 +10,7 @@ const AdminEvents = () => {
   const navigate = useNavigate();
 
   const [events, setEvents] = useState([]);
+  const [ticketStatistics, setTicketStatistics] = useState({});
   const [loading, setLoading] = useState(true);
 
   // =====================================================
@@ -19,15 +21,20 @@ const AdminEvents = () => {
     try {
       setLoading(true);
 
-      const response = await adminApi.get(
-        `${API_URL}/events/getevents`
-      );
+      const [eventsResult, statisticsResult] = await Promise.allSettled([
+        adminApi.get(`${API_URL}/events/getevents`),
+        getTicketStatistics(),
+      ]);
+
+      if (eventsResult.status === "rejected") {
+        throw eventsResult.reason;
+      }
 
       console.log("=================================");
-      console.log("ALL EVENTS:", response.data);
+      console.log("ALL EVENTS:", eventsResult.value.data);
       console.log("=================================");
 
-      const eventData = response.data?.data;
+      const eventData = eventsResult.value.data?.data;
 
       if (Array.isArray(eventData)) {
         console.log("EVENT ARRAY:", eventData);
@@ -37,6 +44,24 @@ const AdminEvents = () => {
       } else {
         console.log("EVENT DATA IS NOT ARRAY:", eventData);
         setEvents([]);
+      }
+
+      if (statisticsResult.status === "fulfilled") {
+        setTicketStatistics(
+          Object.fromEntries(
+            statisticsResult.value.events.map((event) => [
+              event.eventId,
+              event,
+            ])
+          )
+        );
+      } else {
+        console.error(
+          "GET EVENT TICKET STATISTICS ERROR:",
+          statisticsResult.reason.response?.data ||
+            statisticsResult.reason.message
+        );
+        setTicketStatistics({});
       }
     } catch (error) {
       console.error(
@@ -537,12 +562,21 @@ const AdminEvents = () => {
                       <div>
 
                         <small>
-                          Tickets
+                          Total / booked / available
                         </small>
 
                         <strong>
-                          {item.tickets ?? 0}
+                          {item.tickets ?? 0} /{" "}
+                          {ticketStatistics[String(item._id)]
+                            ?.bookedTickets ?? "—"}{" "}
+                          /{" "}
+                          {ticketStatistics[String(item._id)]
+                            ?.remainingTickets ?? "—"}
                         </strong>
+                        <small>
+                          {ticketStatistics[String(item._id)]
+                            ?.availabilityStatus || "Statistics unavailable"}
+                        </small>
 
                       </div>
 
