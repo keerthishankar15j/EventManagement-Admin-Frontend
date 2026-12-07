@@ -245,6 +245,12 @@ const fetchBookingRecords = async () => {
       if (typeof adminBooking?.emailSent === "boolean") {
         mergedBooking.emailSent = adminBooking.emailSent;
       }
+      if (typeof adminBooking?.emailDeliveryStatus === "string") {
+        mergedBooking.emailDeliveryStatus =
+          adminBooking.emailDeliveryStatus;
+      } else if (mergedBooking.emailSent === true) {
+        mergedBooking.emailDeliveryStatus = "sent";
+      }
 
       return {
         ...mergedBooking,
@@ -252,6 +258,74 @@ const fetchBookingRecords = async () => {
       };
     }),
   };
+};
+
+const automaticallySendPendingConfirmationEmails = async (
+  bookings,
+  updateBooking
+) => {
+  const pendingBookings = bookings.filter((booking) => {
+    const status = booking.emailDeliveryStatus;
+    return (
+      booking.status === "Confirmed" &&
+      booking.emailSent !== true &&
+      status !== "sending" &&
+      status !== "failed" &&
+      status !== "sent" &&
+      typeof booking.userEmail === "string" &&
+      booking.userEmail.trim() !== "" &&
+      typeof booking.eventName === "string" &&
+      booking.eventName.trim() !== "" &&
+      Number.isInteger(Number(booking.numberOfTickets)) &&
+      Number(booking.numberOfTickets) > 0
+    );
+  });
+
+  let nextBookingIndex = 0;
+  const workerCount = Math.min(2, pendingBookings.length);
+  await Promise.all(
+    Array.from({ length: workerCount }, async () => {
+      while (nextBookingIndex < pendingBookings.length) {
+        const booking = pendingBookings[nextBookingIndex];
+        nextBookingIndex += 1;
+        const sourceBookingId = String(
+          booking.sourceBookingId || booking._id
+        );
+        const bookingPayload = { ...booking };
+        delete bookingPayload.detailFetchError;
+        updateBooking(sourceBookingId, {
+          emailDeliveryStatus: "sending",
+        });
+
+        try {
+          const response = await adminApi.post(
+            `/bookings/resend-confirmation/${encodeURIComponent(sourceBookingId)}`,
+            {
+              ...bookingPayload,
+              sourceBookingId,
+            }
+          );
+          const sent = response.data.emailSent === true;
+          updateBooking(sourceBookingId, {
+            emailSent: sent,
+            emailDeliveryStatus: sent
+              ? "sent"
+              : response.data.sending
+                ? "sending"
+                : "failed",
+          });
+        } catch (error) {
+          console.error(
+            "AUTOMATIC BOOKING EMAIL ERROR:",
+            error.response?.data || error.message
+          );
+          updateBooking(sourceBookingId, {
+            emailDeliveryStatus: "failed",
+          });
+        }
+      }
+    })
+  );
 };
 
 function Bookings() {
@@ -276,6 +350,22 @@ function Bookings() {
         if (active) {
           setBookings(bookingData);
           setEmailStatusError(statusError);
+          void automaticallySendPendingConfirmationEmails(
+            bookingData,
+            (sourceBookingId, updates) => {
+              if (!active) {
+                return;
+              }
+              setBookings((currentBookings) =>
+                currentBookings.map((booking) =>
+                  String(booking.sourceBookingId || booking._id) ===
+                  sourceBookingId
+                    ? { ...booking, ...updates }
+                    : booking
+                )
+              );
+            }
+          );
         }
       })
       .catch((error) => {
@@ -431,7 +521,11 @@ function Bookings() {
       setBookings((currentBookings) =>
         currentBookings.map((currentBooking) =>
           currentBooking._id === booking._id
-            ? { ...currentBooking, emailSent: true }
+            ? {
+                ...currentBooking,
+                emailSent: true,
+                emailDeliveryStatus: "sent",
+              }
             : currentBooking
         )
       );
@@ -684,16 +778,23 @@ function Bookings() {
                                       className={
                                         booking.emailSent === true
                                           ? "booking-email-status is-sent"
-                                          : "booking-email-status"
+                                          : booking.emailDeliveryStatus === "sending"
+                                            ? "booking-email-status is-sending"
+                                            : "booking-email-status"
                                       }
                                     >
                                       {booking.emailSent === true
                                         ? "Sent"
+                                        : booking.emailDeliveryStatus === "sending"
+                                          ? "Sending"
+                                          : booking.emailDeliveryStatus === "failed"
+                                            ? "Failed"
                                         : booking.emailSent === false
                                           ? "Not sent"
                                           : "Unavailable"}
                                     </span>
-                                    {booking.emailSent !== true && (
+                                    {booking.emailSent !== true &&
+                                      booking.emailDeliveryStatus !== "sending" && (
                                       <button
                                         className="resend-booking-email"
                                         type="button"
