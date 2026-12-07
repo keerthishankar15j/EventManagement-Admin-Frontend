@@ -399,8 +399,9 @@
 
 .booking-detail-panel h3 {
   margin: 0 0 12px;
-  color: #172044;
-  font-size: 14px;
+  color: #5630d9;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .booking-detail-fields {
@@ -485,8 +486,9 @@
 
 .booking-attendee-card h4 {
   margin: 0 0 11px;
-  color: #29365a;
+  color: #5630d9;
   font-size: 13px;
+  font-weight: 700;
 }
 
 .booking-attendee-card .booking-detail-fields {
