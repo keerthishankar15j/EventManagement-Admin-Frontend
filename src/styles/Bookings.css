@@ -220,27 +220,23 @@
 }
 
 .booking-column-id {
-  width: 17%;
+  width: 20%;
 }
 
 .booking-column-customer {
-  width: 21%;
+  width: 24%;
 }
 
 .booking-column-date {
-  width: 12%;
+  width: 14%;
 }
 
 .booking-column-tickets {
-  width: 7%;
-}
-
-.booking-column-payment {
-  width: 9%;
+  width: 8%;
 }
 
 .booking-column-status {
-  width: 9%;
+  width: 10%;
 }
 
 .booking-column-email {
@@ -248,7 +244,7 @@
 }
 
 .booking-column-details {
-  width: 11%;
+  width: 10%;
 }
 
 .booking-record-table th {
@@ -304,10 +300,6 @@
   color: #78849a;
   font-size: 12px;
   line-height: 1.4;
-}
-
-.booking-cell-empty {
-  color: #a3acbb;
 }
 
 .booking-status-badge,

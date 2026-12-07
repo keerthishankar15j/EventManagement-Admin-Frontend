@@ -630,7 +630,6 @@ function Bookings() {
                         <col className="booking-column-customer" />
                         <col className="booking-column-date" />
                         <col className="booking-column-tickets" />
-                        <col className="booking-column-payment" />
                         <col className="booking-column-status" />
                         <col className="booking-column-email" />
                         <col className="booking-column-details" />
@@ -641,7 +640,6 @@ function Bookings() {
                           <th>Booked by</th>
                           <th>Booking date</th>
                           <th>Tickets</th>
-                          <th>Payment</th>
                           <th>Status</th>
                           <th>Email</th>
                           <th>Details</th>
@@ -674,11 +672,6 @@ function Bookings() {
                                 <td>{formatDate(getBookingDate(booking))}</td>
                                 <td className="booking-centered-cell">
                                   {getTicketCount(booking)}
-                                </td>
-                                <td>
-                                  {paymentStatus || (
-                                    <span className="booking-cell-empty">—</span>
-                                  )}
                                 </td>
                                 <td>
                                   <span className="booking-status-badge">
@@ -735,7 +728,7 @@ function Bookings() {
                               </tr>
                               {entryIsExpanded && (
                                 <tr className="booking-detail-row">
-                                  <td colSpan={8}>
+                                  <td colSpan={7}>
                                     <div className="booking-detail-panel">
                                       {booking.detailFetchError && (
                                         <p
