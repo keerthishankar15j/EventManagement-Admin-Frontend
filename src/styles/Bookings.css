@@ -204,40 +204,89 @@
   padding: 0 18px 18px;
 }
 
-.booking-record {
-  overflow: hidden;
-  margin-top: 12px;
-  border: 1px solid #e8ebf2;
-  border-radius: 10px;
-}
-
 .booking-record-table-wrap {
   overflow-x: auto;
+  border: 1px solid #e8ebf2;
+  border-radius: 10px;
+  background: #ffffff;
 }
 
 .booking-record-table {
   width: 100%;
-  min-width: 970px;
+  min-width: 940px;
+  table-layout: fixed;
   border-collapse: collapse;
   text-align: left;
 }
 
+.booking-column-id {
+  width: 17%;
+}
+
+.booking-column-customer {
+  width: 21%;
+}
+
+.booking-column-date {
+  width: 12%;
+}
+
+.booking-column-tickets {
+  width: 7%;
+}
+
+.booking-column-payment {
+  width: 9%;
+}
+
+.booking-column-status {
+  width: 9%;
+}
+
+.booking-column-email {
+  width: 14%;
+}
+
+.booking-column-details {
+  width: 11%;
+}
+
 .booking-record-table th {
-  padding: 11px 13px;
+  padding: 12px 10px;
   background: #f7f8fb;
   color: #64748b;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.035em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .booking-record-table td {
-  padding: 13px;
+  padding: 12px 10px;
   border-top: 1px solid #edf0f5;
   color: #29365a;
   font-size: 13px;
   vertical-align: middle;
+}
+
+.booking-record-table th:nth-child(4),
+.booking-record-table td.booking-centered-cell {
+  text-align: center;
+}
+
+.booking-record-table .booking-table-row:hover {
+  background: #fbfcff;
+}
+
+.booking-id-cell {
+  overflow-wrap: anywhere;
+  color: #46536e !important;
+  font-size: 12px !important;
+}
+
+.booking-customer-cell {
+  overflow-wrap: anywhere;
 }
 
 .booking-record-table td strong,
@@ -254,6 +303,11 @@
   margin-top: 4px;
   color: #78849a;
   font-size: 12px;
+  line-height: 1.4;
+}
+
+.booking-cell-empty {
+  color: #a3acbb;
 }
 
 .booking-status-badge,
@@ -280,6 +334,13 @@
   color: #059669;
 }
 
+.booking-email-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
 .booking-details-toggle {
   padding: 7px 10px;
   border: 1px solid #dfe4ec;
@@ -300,16 +361,17 @@
 
 .resend-booking-email {
   display: block;
-  margin-top: 6px;
-  padding: 5px 8px;
+  margin: 0;
+  padding: 6px 10px;
   border: 0;
   border-radius: 6px;
   background: #7138f5;
   color: #ffffff;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .resend-booking-email:hover:not(:disabled) {
@@ -319,6 +381,11 @@
 .resend-booking-email:disabled {
   cursor: wait;
   opacity: 0.65;
+}
+
+.booking-detail-row > td {
+  padding: 0 !important;
+  background: #fbfcff;
 }
 
 .booking-detail-panel {

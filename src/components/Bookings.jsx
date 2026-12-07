@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import adminApi, { userApi } from "../api/axiosConfig";
 import "../styles/Bookings.css";
 
@@ -623,77 +623,98 @@ function Bookings() {
                 </summary>
 
                 <div className="booking-record-list">
-                  {group.bookings.map(({ booking, key }) => {
-                    const holder = getAccountHolder(booking);
-                    const name = holder.name;
-                    const email = holder.email;
-                    const status = getBookingStatus(booking);
-                    const paymentStatus = getPaymentStatus(booking);
-                    const attendees = getAttendees(booking);
-                    const detailHolder = { ...holder };
-                    const entryIsExpanded = expandedBookingId === key;
+                  <div className="booking-record-table-wrap">
+                    <table className="booking-record-table">
+                      <colgroup>
+                        <col className="booking-column-id" />
+                        <col className="booking-column-customer" />
+                        <col className="booking-column-date" />
+                        <col className="booking-column-tickets" />
+                        <col className="booking-column-payment" />
+                        <col className="booking-column-status" />
+                        <col className="booking-column-email" />
+                        <col className="booking-column-details" />
+                      </colgroup>
+                      <thead>
+                        <tr>
+                          <th>Booking ID</th>
+                          <th>Booked by</th>
+                          <th>Booking date</th>
+                          <th>Tickets</th>
+                          <th>Payment</th>
+                          <th>Status</th>
+                          <th>Email</th>
+                          <th>Details</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {group.bookings.map(({ booking, key }) => {
+                          const holder = getAccountHolder(booking);
+                          const name = holder.name;
+                          const email = holder.email;
+                          const status = getBookingStatus(booking);
+                          const paymentStatus = getPaymentStatus(booking);
+                          const attendees = getAttendees(booking);
+                          const entryIsExpanded = expandedBookingId === key;
 
-                    return (
-                      <article className="booking-record" key={key}>
-                        <div className="booking-record-table-wrap">
-                          <table className="booking-record-table">
-                            <thead>
-                              <tr>
-                                <th>Booking ID</th>
-                                <th>Booked by</th>
-                                <th>Booking date</th>
-                                <th>Tickets</th>
-                                <th>Payment</th>
-                                <th>Status</th>
-                                <th>Email</th>
-                                <th>Details</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              <tr>
-                                <td>{bookingId(booking)}</td>
-                                <td>
-                                  <strong>{asText(name, "Name unavailable")}</strong>
+                          return (
+                            <Fragment key={key}>
+                              <tr className="booking-table-row">
+                                <td className="booking-id-cell">
+                                  {bookingId(booking)}
+                                </td>
+                                <td className="booking-customer-cell">
+                                  <strong>
+                                    {asText(name, "Name unavailable")}
+                                  </strong>
                                   <span className="booking-table-secondary">
                                     {asText(email, "Email unavailable")}
                                   </span>
                                 </td>
                                 <td>{formatDate(getBookingDate(booking))}</td>
-                                <td>{getTicketCount(booking)}</td>
-                                <td>{paymentStatus || ""}</td>
+                                <td className="booking-centered-cell">
+                                  {getTicketCount(booking)}
+                                </td>
+                                <td>
+                                  {paymentStatus || (
+                                    <span className="booking-cell-empty">—</span>
+                                  )}
+                                </td>
                                 <td>
                                   <span className="booking-status-badge">
                                     {asText(status)}
                                   </span>
                                 </td>
                                 <td>
-                                  <span
-                                    className={
-                                      booking.emailSent === true
-                                        ? "booking-email-status is-sent"
-                                        : "booking-email-status"
-                                    }
-                                  >
-                                    {booking.emailSent === true
-                                      ? "Sent"
-                                      : booking.emailSent === false
-                                        ? "Not sent"
-                                        : "Status unavailable"}
-                                  </span>
-                                  {booking.emailSent !== true && (
-                                    <button
-                                      className="resend-booking-email"
-                                      type="button"
-                                      disabled={resendingBookingId === key}
-                                      onClick={() =>
-                                        resendConfirmationEmail(booking, key)
+                                  <div className="booking-email-actions">
+                                    <span
+                                      className={
+                                        booking.emailSent === true
+                                          ? "booking-email-status is-sent"
+                                          : "booking-email-status"
                                       }
                                     >
-                                      {resendingBookingId === key
-                                        ? "Sending..."
-                                        : "Resend"}
-                                    </button>
-                                  )}
+                                      {booking.emailSent === true
+                                        ? "Sent"
+                                        : booking.emailSent === false
+                                          ? "Not sent"
+                                          : "Unavailable"}
+                                    </span>
+                                    {booking.emailSent !== true && (
+                                      <button
+                                        className="resend-booking-email"
+                                        type="button"
+                                        disabled={resendingBookingId === key}
+                                        onClick={() =>
+                                          resendConfirmationEmail(booking, key)
+                                        }
+                                      >
+                                        {resendingBookingId === key
+                                          ? "Sending..."
+                                          : "Resend"}
+                                      </button>
+                                    )}
+                                  </div>
                                 </td>
                                 <td>
                                   <button
@@ -706,106 +727,120 @@ function Bookings() {
                                       )
                                     }
                                   >
-                                    {entryIsExpanded ? "Hide details" : "View details"}
+                                    {entryIsExpanded
+                                      ? "Hide details"
+                                      : "View details"}
                                   </button>
                                 </td>
                               </tr>
-                            </tbody>
-                          </table>
-                        </div>
-
-                        {entryIsExpanded && (
-                          <div className="booking-detail-panel">
-                            {booking.detailFetchError && (
-                              <p
-                                className="booking-detail-warning"
-                                role="alert"
-                              >
-                                Complete booking details could not be loaded:
-                                {" "}
-                                {booking.detailFetchError} List data, if present,
-                                is shown below.
-                              </p>
-                            )}
-                            <section>
-                              <h3>Account holder</h3>
-                              <DetailFields
-                                values={detailHolder}
-                                emptyMessage="Account holder details are unavailable."
-                              />
-                            </section>
-                            <section>
-                              <h3>Booking and payment</h3>
-                              <DetailFields
-                                values={{
-                                  bookingId: bookingId(booking),
-                                  bookingDate: getBookingDate(booking),
-                                  numberOfTickets: booking.numberOfTickets,
-                                  ticketPrice: booking.ticketPrice,
-                                  totalAmount: booking.totalAmount,
-                                  paymentStatus,
-                                }}
-                                emptyMessage="Booking and payment details are unavailable."
-                              />
-                            </section>
-                            <section className="booking-attendees">
-                              <div className="booking-attendees-heading">
-                                <h3>Registered attendees</h3>
-                                {attendees && (
-                                  <span>
-                                    {attendees.length}{" "}
-                                    {attendees.length === 1
-                                      ? "attendee"
-                                      : "attendees"}
-                                  </span>
-                                )}
-                              </div>
-                              {!attendees || attendees.length === 0 ? (
-                                <p className="booking-detail-empty">
-                                  {!attendees
-                                    ? "The booking response did not include an attendees array."
-                                    : "The booking response contains no attendee records."}
-                                </p>
-                              ) : (
-                                <div className="booking-attendee-list">
-                                  {attendees.map((attendee, attendeeIndex) => (
-                                    <article
-                                      className="booking-attendee-card"
-                                      key={
-                                        attendee?._id ||
-                                        `${key}:attendee:${attendeeIndex}`
-                                      }
-                                    >
-                                      <h4>Attendee {attendeeIndex + 1}</h4>
-                                      <DetailFields
-                                        values={
-                                          attendee &&
-                                          typeof attendee === "object"
-                                            ? attendee
-                                            : { attendee: asText(attendee) }
-                                        }
-                                        emptyMessage="No attendee fields were provided."
-                                      />
-                                    </article>
-                                  ))}
-                                </div>
+                              {entryIsExpanded && (
+                                <tr className="booking-detail-row">
+                                  <td colSpan={8}>
+                                    <div className="booking-detail-panel">
+                                      {booking.detailFetchError && (
+                                        <p
+                                          className="booking-detail-warning"
+                                          role="alert"
+                                        >
+                                          Complete booking details could not be
+                                          loaded: {booking.detailFetchError} List
+                                          data, if present, is shown below.
+                                        </p>
+                                      )}
+                                      <section>
+                                        <h3>Account holder</h3>
+                                        <DetailFields
+                                          values={holder}
+                                          emptyMessage="Account holder details are unavailable."
+                                        />
+                                      </section>
+                                      <section>
+                                        <h3>Booking and payment</h3>
+                                        <DetailFields
+                                          values={{
+                                            bookingId: bookingId(booking),
+                                            bookingDate: getBookingDate(booking),
+                                            numberOfTickets:
+                                              booking.numberOfTickets,
+                                            ticketPrice: booking.ticketPrice,
+                                            totalAmount: booking.totalAmount,
+                                            paymentStatus,
+                                          }}
+                                          emptyMessage="Booking and payment details are unavailable."
+                                        />
+                                      </section>
+                                      <section className="booking-attendees">
+                                        <div className="booking-attendees-heading">
+                                          <h3>Registered attendees</h3>
+                                          {attendees && (
+                                            <span>
+                                              {attendees.length}{" "}
+                                              {attendees.length === 1
+                                                ? "attendee"
+                                                : "attendees"}
+                                            </span>
+                                          )}
+                                        </div>
+                                        {!attendees || attendees.length === 0 ? (
+                                          <p className="booking-detail-empty">
+                                            {!attendees
+                                              ? "The booking response did not include an attendees array."
+                                              : "The booking response contains no attendee records."}
+                                          </p>
+                                        ) : (
+                                          <div className="booking-attendee-list">
+                                            {attendees.map(
+                                              (attendee, attendeeIndex) => (
+                                                <article
+                                                  className="booking-attendee-card"
+                                                  key={
+                                                    attendee?._id ||
+                                                    `${key}:attendee:${attendeeIndex}`
+                                                  }
+                                                >
+                                                  <h4>
+                                                    Attendee {attendeeIndex + 1}
+                                                  </h4>
+                                                  <DetailFields
+                                                    values={
+                                                      attendee &&
+                                                      typeof attendee ===
+                                                        "object"
+                                                        ? attendee
+                                                        : {
+                                                            attendee: asText(
+                                                              attendee
+                                                            ),
+                                                          }
+                                                    }
+                                                    emptyMessage="No attendee fields were provided."
+                                                  />
+                                                </article>
+                                              )
+                                            )}
+                                          </div>
+                                        )}
+                                      </section>
+                                      <section className="booking-email-detail">
+                                        <h3>Confirmation email</h3>
+                                        <p>
+                                          {booking.emailSent === true
+                                            ? "Confirmation email sent."
+                                            : booking.emailSent === false
+                                              ? "Confirmation email is not confirmed as sent."
+                                              : "Confirmation email status is unavailable."}
+                                        </p>
+                                      </section>
+                                    </div>
+                                  </td>
+                                </tr>
                               )}
-                            </section>
-                            <section className="booking-email-detail">
-                              <h3>Confirmation email</h3>
-                              <p>
-                                {booking.emailSent === true
-                                  ? "Confirmation email sent."
-                                  : booking.emailSent === false
-                                    ? "Confirmation email is not confirmed as sent."
-                                    : "Confirmation email status is unavailable."}
-                              </p>
-                            </section>
-                          </div>
-                        )}
-                      </article>
-                    );
-                  })}
+                            </Fragment>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </details>
             );
