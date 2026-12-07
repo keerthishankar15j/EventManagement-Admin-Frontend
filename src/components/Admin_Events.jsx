@@ -1,10 +1,22 @@
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import adminApi, { ADMIN_API_URL as API_URL } from "../api/axiosConfig";
 import { getTicketStatistics } from "../api/ticketStatisticsApi";
 
 import "../styles/Admin_Events.css";
+
+const EVENT_STATUS_FILTERS = [
+  { value: "ALL", label: "All Events" },
+  { value: "UPCOMING", label: "Upcoming Events" },
+  { value: "ONGOING", label: "Ongoing Events" },
+  { value: "COMPLETED", label: "Completed Events" },
+];
+
+const getCalculatedStatus = (event) =>
+  typeof event?.calculatedStatus === "string"
+    ? event.calculatedStatus.trim().toUpperCase()
+    : "";
 
 const AdminEvents = () => {
   const navigate = useNavigate();
@@ -12,6 +24,30 @@ const AdminEvents = () => {
   const [events, setEvents] = useState([]);
   const [ticketStatistics, setTicketStatistics] = useState({});
   const [loading, setLoading] = useState(true);
+  const [activeStatusFilter, setActiveStatusFilter] = useState("ALL");
+
+  const eventStatusCounts = events.reduce(
+    (counts, event) => {
+      const status = getCalculatedStatus(event);
+
+      if (Object.prototype.hasOwnProperty.call(counts, status)) {
+        counts[status] += 1;
+      }
+
+      return counts;
+    },
+    { UPCOMING: 0, ONGOING: 0, COMPLETED: 0 }
+  );
+  const filteredEvents =
+    activeStatusFilter === "ALL"
+      ? events
+      : events.filter(
+          (event) => getCalculatedStatus(event) === activeStatusFilter
+        );
+  const activeFilterLabel =
+    EVENT_STATUS_FILTERS.find(
+      (filter) => filter.value === activeStatusFilter
+    )?.label || "All Events";
 
   // =====================================================
   // GET ALL EVENTS
@@ -19,8 +55,6 @@ const AdminEvents = () => {
 
   const getEvents = async () => {
     try {
-      setLoading(true);
-
       const [eventsResult, statisticsResult] = await Promise.allSettled([
         adminApi.get(`${API_URL}/events/getevents`),
         getTicketStatistics(),
@@ -338,15 +372,52 @@ const AdminEvents = () => {
           <div className="event-count">
 
             <h2 className="event-count-title">
-              All Events
+              {activeFilterLabel}
             </h2>
 
             <span className="event-count-number">
-              {events.length} Events
+              {filteredEvents.length}{" "}
+              {filteredEvents.length === 1 ? "Event" : "Events"}
             </span>
 
           </div>
 
+        </div>
+
+        <div className="event-status-summary" aria-label="Event status totals">
+          {EVENT_STATUS_FILTERS.slice(1).map((filter) => (
+            <div
+              className={`event-status-summary-card ${filter.value.toLowerCase()}`}
+              key={filter.value}
+            >
+              <span>{filter.label.replace(" Events", "")}</span>
+              <strong>{eventStatusCounts[filter.value]}</strong>
+            </div>
+          ))}
+        </div>
+
+        <div className="event-status-filters" aria-label="Filter events by status">
+          {EVENT_STATUS_FILTERS.map((filter) => {
+            const count =
+              filter.value === "ALL"
+                ? events.length
+                : eventStatusCounts[filter.value];
+
+            return (
+              <button
+                type="button"
+                className={`event-status-filter ${
+                  activeStatusFilter === filter.value ? "active" : ""
+                }`}
+                key={filter.value}
+                onClick={() => setActiveStatusFilter(filter.value)}
+                aria-pressed={activeStatusFilter === filter.value}
+              >
+                {filter.label}
+                <span>{count}</span>
+              </button>
+            );
+          })}
         </div>
 
 
@@ -356,7 +427,7 @@ const AdminEvents = () => {
 
         <div className="events-card-grid">
 
-          {events.length === 0 ? (
+          {filteredEvents.length === 0 ? (
 
             <div className="no-events">
 
@@ -365,21 +436,40 @@ const AdminEvents = () => {
               </div>
 
               <h3>
-                No Events Found
+                {events.length === 0
+                  ? "No Events Found"
+                  : `No ${activeFilterLabel.toLowerCase()} found`}
               </h3>
 
               <p>
-                Add your first event to get started.
+                {events.length === 0
+                  ? "Add your first event to get started."
+                  : "Events with this status will appear here."}
               </p>
 
             </div>
 
           ) : (
 
-            events.map((item) => (
+            filteredEvents.map((item) => {
+              const calculatedStatus = getCalculatedStatus(item);
+              const knownStatus = ["UPCOMING", "ONGOING", "COMPLETED"].includes(
+                calculatedStatus
+              )
+                ? calculatedStatus
+                : "";
+              const cardStatusClass = knownStatus
+                ? knownStatus.toLowerCase()
+                : "unavailable";
+
+              return (
 
               <div
-                className="event-card"
+                className={`event-card ${
+                  calculatedStatus === "COMPLETED"
+                    ? "event-card-completed"
+                    : ""
+                }`}
                 key={item._id}
               >
 
@@ -422,9 +512,11 @@ const AdminEvents = () => {
 
                   )}
 
-                  {/* CATEGORY */}
+                  <span className={`event-status-badge ${cardStatusClass}`}>
+                    {knownStatus || "Status unavailable"}
+                  </span>
 
-                  <span className="card-status">
+                  <span className="event-category-badge">
                     {item.category || "Other"}
                   </span>
 
@@ -658,7 +750,8 @@ const AdminEvents = () => {
 
               </div>
 
-            ))
+              );
+            })
 
           )}
 
