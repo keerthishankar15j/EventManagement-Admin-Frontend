@@ -4,6 +4,8 @@ const ADMIN_DETAILS_KEY = "adminDetails";
 export const getAdminToken = () =>
   sessionStorage.getItem(ADMIN_TOKEN_KEY);
 
+export const getUserBackendAdminToken = () => getAdminToken();
+
 export const getAdminDetails = () => {
   const storedDetails = sessionStorage.getItem(ADMIN_DETAILS_KEY);
 

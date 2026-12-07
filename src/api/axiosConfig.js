@@ -1,5 +1,9 @@
 import axios from "axios";
-import { clearAdminSession, getAdminToken } from "./adminAuth";
+import {
+  clearAdminSession,
+  getAdminToken,
+  getUserBackendAdminToken,
+} from "./adminAuth";
 import {
   ADMIN_API_BASE_URL,
   USER_API_BASE_URL,
@@ -47,7 +51,7 @@ const redirectToLogin = () => {
   }
 };
 
-const configureAuthInterceptors = (client) => {
+const configureAuthInterceptors = (client, getToken) => {
   client.interceptors.request.use((config) => {
     const requestUrl = getRequestUrl(config);
 
@@ -60,7 +64,7 @@ const configureAuthInterceptors = (client) => {
       return config;
     }
 
-    const token = getAdminToken();
+    const token = getToken();
 
     if (!token) {
       clearAdminSession();
@@ -94,7 +98,7 @@ const configureAuthInterceptors = (client) => {
   );
 };
 
-configureAuthInterceptors(adminApi);
-configureAuthInterceptors(userApi);
+configureAuthInterceptors(adminApi, getAdminToken);
+configureAuthInterceptors(userApi, getUserBackendAdminToken);
 
 export default adminApi;
