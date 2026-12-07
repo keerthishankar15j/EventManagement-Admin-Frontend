@@ -400,14 +400,14 @@
 .booking-detail-panel h3 {
   margin: 0 0 12px;
   color: #5630d9;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
 }
 
 .booking-detail-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 15px 14px;
   margin: 0;
 }
 
@@ -416,23 +416,26 @@
 }
 
 .booking-detail-field dt {
-  margin-bottom: 4px;
-  color: #78849a;
-  font-size: 11px;
-  font-weight: 600;
+  margin-bottom: 5px;
+  color: #5630d9;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 .booking-detail-field dd {
   overflow-wrap: anywhere;
   margin: 0;
-  color: #29365a;
-  font-size: 13px;
+  color: #172044;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 .booking-detail-empty {
   margin: 0;
   color: #78849a;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .booking-data-warning,
@@ -466,7 +469,7 @@
 
 .booking-attendees-heading span {
   color: #64748b;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -478,7 +481,7 @@
 
 .booking-attendee-card {
   min-width: 0;
-  padding: 13px;
+  padding: 15px;
   border: 1px solid #e8ebf2;
   border-radius: 8px;
   background: #fcfcfd;
@@ -487,19 +490,20 @@
 .booking-attendee-card h4 {
   margin: 0 0 11px;
   color: #5630d9;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
 }
 
 .booking-attendee-card .booking-detail-fields {
   grid-template-columns: 1fr;
-  gap: 9px;
+  gap: 12px;
 }
 
 .booking-email-detail p {
   margin: 0;
   color: #596a86;
-  font-size: 13px;
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 .bookings-message {
