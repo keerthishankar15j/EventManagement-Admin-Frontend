@@ -56,7 +56,7 @@ const getAccountHolder = (booking) => ({
   userId: booking.userId,
   name: booking.userName,
   email: booking.userEmail,
-  phone: booking.userPhone || "Not provided by the User Backend",
+  phone: booking.userPhone,
 });
 
 const getBookingDate = (booking) => booking.bookingDate;
@@ -660,12 +660,7 @@ function Bookings() {
                                 </td>
                                 <td>{formatDate(getBookingDate(booking))}</td>
                                 <td>{getTicketCount(booking)}</td>
-                                <td>
-                                  {asText(
-                                    paymentStatus,
-                                    "Not provided by the User Backend"
-                                  )}
-                                </td>
+                                <td>{paymentStatus || ""}</td>
                                 <td>
                                   <span className="booking-status-badge">
                                     {asText(status)}
@@ -748,9 +743,7 @@ function Bookings() {
                                   numberOfTickets: booking.numberOfTickets,
                                   ticketPrice: booking.ticketPrice,
                                   totalAmount: booking.totalAmount,
-                                  paymentStatus:
-                                    paymentStatus ||
-                                    "Not provided by the User Backend",
+                                  paymentStatus,
                                 }}
                                 emptyMessage="Booking and payment details are unavailable."
                               />
