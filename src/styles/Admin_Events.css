@@ -509,14 +509,6 @@ body {
   border: 1px solid #ffd36a;
 }
 
-.card-status.ongoing {
-  background: #e8fff5;
-
-  color: #00875a;
-
-  border: 1px solid #6ee7b7;
-}
-
 .card-status.completed {
   background: #eef2ff;
 
@@ -1744,7 +1736,7 @@ body {
 
 .event-status-summary {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 20px;
 }
@@ -1773,11 +1765,6 @@ body {
 .event-status-summary-card.upcoming {
   border-color: #bbf7d0;
   background: #f0fdf4;
-}
-
-.event-status-summary-card.ongoing {
-  border-color: #bfdbfe;
-  background: #eff6ff;
 }
 
 .event-status-summary-card.completed {
@@ -1864,12 +1851,6 @@ body {
   color: #166534;
 }
 
-.event-status-badge.ongoing {
-  border: 1px solid #93c5fd;
-  background: #dbeafe;
-  color: #1d4ed8;
-}
-
 .event-status-badge.completed,
 .event-status-badge.unavailable {
   border: 1px solid #d1d5db;
@@ -1912,5 +1893,9 @@ body {
   .event-status-filters {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .event-status-filter:first-child {
+    grid-column: 1 / -1;
   }
 }

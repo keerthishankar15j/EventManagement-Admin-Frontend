@@ -8,14 +8,14 @@ import "../styles/Admin_Events.css";
 
 const EVENT_STATUS_FILTERS = [
   { value: "ALL", label: "All Events" },
-  { value: "UPCOMING", label: "Upcoming Events" },
-  { value: "ONGOING", label: "Ongoing Events" },
-  { value: "COMPLETED", label: "Completed Events" },
+  { value: "Upcoming", label: "Upcoming Events" },
+  { value: "Completed", label: "Completed Events" },
 ];
+const EVENT_STATUS_VALUES = ["Upcoming", "Completed"];
 
 const getCalculatedStatus = (event) =>
   typeof event?.calculatedStatus === "string"
-    ? event.calculatedStatus.trim().toUpperCase()
+    ? event.calculatedStatus
     : "";
 
 const AdminEvents = () => {
@@ -36,7 +36,7 @@ const AdminEvents = () => {
 
       return counts;
     },
-    { UPCOMING: 0, ONGOING: 0, COMPLETED: 0 }
+    { Upcoming: 0, Completed: 0 }
   );
   const filteredEvents =
     activeStatusFilter === "ALL"
@@ -71,6 +71,16 @@ const AdminEvents = () => {
       const eventData = eventsResult.value.data?.data;
 
       if (Array.isArray(eventData)) {
+        const unsupportedStatusCount = eventData.filter(
+          (event) => !EVENT_STATUS_VALUES.includes(getCalculatedStatus(event))
+        ).length;
+
+        if (unsupportedStatusCount > 0) {
+          console.error(
+            `GET EVENTS API STATUS CONTRACT ERROR: calculatedStatus is missing or unsupported for ${unsupportedStatusCount} event(s).`
+          );
+        }
+
         console.log("EVENT ARRAY:", eventData);
         console.log("EVENT COUNT:", eventData.length);
 
@@ -453,9 +463,7 @@ const AdminEvents = () => {
 
             filteredEvents.map((item) => {
               const calculatedStatus = getCalculatedStatus(item);
-              const knownStatus = ["UPCOMING", "ONGOING", "COMPLETED"].includes(
-                calculatedStatus
-              )
+              const knownStatus = EVENT_STATUS_VALUES.includes(calculatedStatus)
                 ? calculatedStatus
                 : "";
               const cardStatusClass = knownStatus
@@ -466,7 +474,7 @@ const AdminEvents = () => {
 
               <div
                 className={`event-card ${
-                  calculatedStatus === "COMPLETED"
+                  calculatedStatus === "Completed"
                     ? "event-card-completed"
                     : ""
                 }`}
